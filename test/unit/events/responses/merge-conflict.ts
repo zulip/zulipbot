@@ -29,13 +29,11 @@ void test("merge-conflict: Posts warning comment on mergeable=false PR", async (
     .get("/repos/zulip/zulipbot/pulls")
     .reply(200, [{ number: 50 }])
     .get("/repos/zulip/zulipbot/pulls/50")
-    .reply(200, { mergeable: false, user: { login: "alice" } })
+    .reply(200, { mergeable: false, user: { login: "alice" }, labels: [] })
     .get("/repos/zulip/zulipbot/issues/50/comments")
     .reply(200, [])
     .get("/repos/zulip/zulipbot/pulls/50/commits")
     .reply(200, [{ commit: { committer: { date: "2026-04-01T00:00:00Z" } } }])
-    .get("/repos/zulip/zulipbot/issues/50/labels")
-    .reply(200, [])
     .post("/repos/zulip/zulipbot/issues/50/comments", {
       body: "warning alice main",
     })
@@ -56,13 +54,15 @@ void test("merge-conflict: Skips warning when inactive label is present", async 
     .get("/repos/zulip/zulipbot/pulls")
     .reply(200, [{ number: 51 }])
     .get("/repos/zulip/zulipbot/pulls/51")
-    .reply(200, { mergeable: false, user: { login: "alice" } })
+    .reply(200, {
+      mergeable: false,
+      user: { login: "alice" },
+      labels: [{ name: "inactive" }],
+    })
     .get("/repos/zulip/zulipbot/issues/51/comments")
     .reply(200, [])
     .get("/repos/zulip/zulipbot/pulls/51/commits")
-    .reply(200, [])
-    .get("/repos/zulip/zulipbot/issues/51/labels")
-    .reply(200, [{ name: "inactive" }]);
+    .reply(200, []);
 
   await mergeConflict.run(bot, repo);
 
@@ -80,7 +80,7 @@ void test("merge-conflict: Skips warning when one was already posted", async () 
     .get("/repos/zulip/zulipbot/pulls")
     .reply(200, [{ number: 52 }])
     .get("/repos/zulip/zulipbot/pulls/52")
-    .reply(200, { mergeable: false, user: { login: "alice" } })
+    .reply(200, { mergeable: false, user: { login: "alice" }, labels: [] })
     .get("/repos/zulip/zulipbot/issues/52/comments")
     .reply(200, [
       {
@@ -91,9 +91,7 @@ void test("merge-conflict: Skips warning when one was already posted", async () 
       },
     ])
     .get("/repos/zulip/zulipbot/pulls/52/commits")
-    .reply(200, [{ commit: { committer: { date: "2026-04-01T00:00:00Z" } } }])
-    .get("/repos/zulip/zulipbot/issues/52/labels")
-    .reply(200, []);
+    .reply(200, [{ commit: { committer: { date: "2026-04-01T00:00:00Z" } } }]);
 
   await mergeConflict.run(bot, repo);
 
@@ -110,13 +108,15 @@ void test("merge-conflict: Adds conflict label when missing", async () => {
     .get("/repos/zulip/zulipbot/pulls")
     .reply(200, [{ number: 53 }])
     .get("/repos/zulip/zulipbot/pulls/53")
-    .reply(200, { mergeable: false, user: { login: "alice" } })
+    .reply(200, {
+      mergeable: false,
+      user: { login: "alice" },
+      labels: [{ name: "size: S" }],
+    })
     .get("/repos/zulip/zulipbot/issues/53/comments")
     .reply(200, [])
     .get("/repos/zulip/zulipbot/pulls/53/commits")
     .reply(200, [])
-    .get("/repos/zulip/zulipbot/issues/53/labels")
-    .reply(200, [{ name: "size: S" }])
     .post("/repos/zulip/zulipbot/issues/53/labels", {
       labels: ["has conflicts"],
     })
@@ -137,13 +137,15 @@ void test("merge-conflict: Doesn't re-add conflict label already present", async
     .get("/repos/zulip/zulipbot/pulls")
     .reply(200, [{ number: 54 }])
     .get("/repos/zulip/zulipbot/pulls/54")
-    .reply(200, { mergeable: false, user: { login: "alice" } })
+    .reply(200, {
+      mergeable: false,
+      user: { login: "alice" },
+      labels: [{ name: "has conflicts" }],
+    })
     .get("/repos/zulip/zulipbot/issues/54/comments")
     .reply(200, [])
     .get("/repos/zulip/zulipbot/pulls/54/commits")
-    .reply(200, [])
-    .get("/repos/zulip/zulipbot/issues/54/labels")
-    .reply(200, [{ name: "has conflicts" }]);
+    .reply(200, []);
 
   await mergeConflict.run(bot, repo);
 

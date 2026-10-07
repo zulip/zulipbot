@@ -94,12 +94,7 @@ async function check(
       Date.parse(lastCommitTime) < Date.parse(c.created_at),
   );
 
-  const labels = await bot.octokit.issues.listLabelsOnIssue({
-    owner: repositoryOwner,
-    repo: repositoryName,
-    issue_number: number,
-  });
-  const isInactive = labels.data.some(
+  const isInactive = pull.data.labels.some(
     (l) => l.name === bot.config.activity.inactive,
   );
 
@@ -114,7 +109,7 @@ async function check(
     });
   }
 
-  if (label !== null && labels.data.every((l) => l.name !== label)) {
+  if (label !== null && pull.data.labels.every((l) => l.name !== label)) {
     await bot.octokit.issues.addLabels({
       owner: repositoryOwner,
       repo: repositoryName,
