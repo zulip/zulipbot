@@ -19,10 +19,9 @@ void test("activity: Handle multiple and missing issue references", async () => 
         number: 1,
         body: "Fixes #2, fixes #3, fixes #4",
         updated_at: new Date().toISOString(),
+        labels: [],
       },
     ])
-    .get("/repos/zulip/zulip/issues/1/labels")
-    .reply(200, [])
     .get("/repos/zulip/zulip/issues/2")
     .reply(404)
     .get("/repos/zulip/zulip/issues/3")
@@ -166,11 +165,12 @@ void test("activity: Skips issues whose PRs are under review", async () => {
     owner: { login: "zulip" },
     full_name: "zulip/zulip",
   };
-  const pull = (number: number, body: string) => ({
+  const pull = (number: number, body: string, label: string) => ({
     base: { repo: { name: "zulip", owner: { login: "zulip" } } },
     number,
     body,
     updated_at: oldDate,
+    labels: [{ name: label }],
   });
   const issue = (number: number) => ({
     number,
@@ -183,24 +183,18 @@ void test("activity: Skips issues whose PRs are under review", async () => {
   const scope = nock("https://api.github.com")
     .get("/repos/zulip/zulip/pulls")
     .reply(200, [
-      pull(1, "Fixes #30"),
-      pull(2, "Fixes #31"),
-      pull(3, "Fixes #32"),
+      pull(1, "Fixes #30", "maintainer review"),
+      pull(2, "Fixes #31", "integration review"),
+      pull(3, "Fixes #32", "bug"),
     ])
-    .get("/repos/zulip/zulip/issues/1/labels")
-    .reply(200, [{ name: "maintainer review" }])
     .get("/repos/zulip/zulip/issues/30")
     .reply(200, { pull_request: false, state: "open" })
     .get("/repos/zulip/zulip/pulls/1/commits")
     .reply(200, [])
-    .get("/repos/zulip/zulip/issues/2/labels")
-    .reply(200, [{ name: "integration review" }])
     .get("/repos/zulip/zulip/issues/31")
     .reply(200, { pull_request: false, state: "open" })
     .get("/repos/zulip/zulip/pulls/2/commits")
     .reply(200, [])
-    .get("/repos/zulip/zulip/issues/3/labels")
-    .reply(200, [{ name: "bug" }])
     .get("/repos/zulip/zulip/issues/32")
     .reply(200, { pull_request: false, state: "open" })
     .get("/repos/zulip/zulip/pulls/3/commits")
@@ -243,10 +237,9 @@ void test("activity: Still warns if underReview.ignore is off", async () => {
         number: 1,
         body: "Fixes #40",
         updated_at: oldDate,
+        labels: [{ name: "maintainer review" }],
       },
     ])
-    .get("/repos/zulip/zulip/issues/1/labels")
-    .reply(200, [{ name: "maintainer review" }])
     .get("/repos/zulip/zulip/issues/40")
     .reply(200, { pull_request: false, state: "open" })
     .get("/repos/zulip/zulip/pulls/1/commits")
@@ -468,10 +461,9 @@ void test("activity: Keep the assignee when a linked pull request was updated af
         number: 100,
         body: "Fixes #30",
         updated_at: pullUpdated,
+        labels: [],
       },
     ])
-    .get("/repos/zulip/zulip/issues/100/labels")
-    .reply(200, [])
     .get("/repos/zulip/zulip/issues/30")
     .reply(200, { pull_request: false, state: "open" })
     .get("/repos/zulip/zulip/pulls/100/commits")
