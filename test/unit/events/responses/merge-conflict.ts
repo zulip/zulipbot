@@ -26,13 +26,13 @@ void test("merge-conflict: Posts warning comment on mergeable=false PR", async (
   bot.templates.set("mergeConflictWarning", template);
 
   const scope = nock("https://api.github.com")
-    .get("/repos/zulip/zulipbot/pulls")
+    .get("/repos/zulip/zulipbot/pulls?per_page=100")
     .reply(200, [{ number: 50 }])
     .get("/repos/zulip/zulipbot/pulls/50")
     .reply(200, { mergeable: false, user: { login: "alice" }, labels: [] })
-    .get("/repos/zulip/zulipbot/issues/50/comments")
+    .get("/repos/zulip/zulipbot/issues/50/comments?per_page=100")
     .reply(200, [])
-    .get("/repos/zulip/zulipbot/pulls/50/commits")
+    .get("/repos/zulip/zulipbot/pulls/50/commits?per_page=100")
     .reply(200, [{ commit: { committer: { date: "2026-04-01T00:00:00Z" } } }])
     .post("/repos/zulip/zulipbot/issues/50/comments", {
       body: "warning alice main",
@@ -51,7 +51,7 @@ void test("merge-conflict: Skips warning when inactive label is present", async 
   bot.config.activity.inactive = "inactive";
 
   const scope = nock("https://api.github.com")
-    .get("/repos/zulip/zulipbot/pulls")
+    .get("/repos/zulip/zulipbot/pulls?per_page=100")
     .reply(200, [{ number: 51 }])
     .get("/repos/zulip/zulipbot/pulls/51")
     .reply(200, {
@@ -73,11 +73,11 @@ void test("merge-conflict: Skips warning when one was already posted", async () 
   bot.config.auth.username = "zulipbot";
 
   const scope = nock("https://api.github.com")
-    .get("/repos/zulip/zulipbot/pulls")
+    .get("/repos/zulip/zulipbot/pulls?per_page=100")
     .reply(200, [{ number: 52 }])
     .get("/repos/zulip/zulipbot/pulls/52")
     .reply(200, { mergeable: false, user: { login: "alice" }, labels: [] })
-    .get("/repos/zulip/zulipbot/issues/52/comments")
+    .get("/repos/zulip/zulipbot/issues/52/comments?per_page=100")
     .reply(200, [
       {
         id: 560,
@@ -86,7 +86,7 @@ void test("merge-conflict: Skips warning when one was already posted", async () 
         body: "warning alice main\n<!-- mergeConflictWarning -->",
       },
     ])
-    .get("/repos/zulip/zulipbot/pulls/52/commits")
+    .get("/repos/zulip/zulipbot/pulls/52/commits?per_page=100")
     .reply(200, [{ commit: { committer: { date: "2026-04-01T00:00:00Z" } } }]);
 
   await mergeConflict.run(bot, repo);
@@ -101,7 +101,7 @@ void test("merge-conflict: Adds conflict label when missing", async () => {
   bot.config.activity.inactive = "inactive";
 
   const scope = nock("https://api.github.com")
-    .get("/repos/zulip/zulipbot/pulls")
+    .get("/repos/zulip/zulipbot/pulls?per_page=100")
     .reply(200, [{ number: 53 }])
     .get("/repos/zulip/zulipbot/pulls/53")
     .reply(200, {
@@ -109,9 +109,9 @@ void test("merge-conflict: Adds conflict label when missing", async () => {
       user: { login: "alice" },
       labels: [{ name: "size: S" }],
     })
-    .get("/repos/zulip/zulipbot/issues/53/comments")
+    .get("/repos/zulip/zulipbot/issues/53/comments?per_page=100")
     .reply(200, [])
-    .get("/repos/zulip/zulipbot/pulls/53/commits")
+    .get("/repos/zulip/zulipbot/pulls/53/commits?per_page=100")
     .reply(200, [])
     .post("/repos/zulip/zulipbot/issues/53/labels", {
       labels: ["has conflicts"],
@@ -130,7 +130,7 @@ void test("merge-conflict: Doesn't re-add conflict label already present", async
   bot.config.activity.inactive = "inactive";
 
   const scope = nock("https://api.github.com")
-    .get("/repos/zulip/zulipbot/pulls")
+    .get("/repos/zulip/zulipbot/pulls?per_page=100")
     .reply(200, [{ number: 54 }])
     .get("/repos/zulip/zulipbot/pulls/54")
     .reply(200, {
@@ -138,9 +138,9 @@ void test("merge-conflict: Doesn't re-add conflict label already present", async
       user: { login: "alice" },
       labels: [{ name: "has conflicts" }],
     })
-    .get("/repos/zulip/zulipbot/issues/54/comments")
+    .get("/repos/zulip/zulipbot/issues/54/comments?per_page=100")
     .reply(200, [])
-    .get("/repos/zulip/zulipbot/pulls/54/commits")
+    .get("/repos/zulip/zulipbot/pulls/54/commits?per_page=100")
     .reply(200, []);
 
   await mergeConflict.run(bot, repo);

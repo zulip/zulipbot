@@ -40,7 +40,7 @@ void test("push: Trigger events if main branch was pushed", async (t: TestContex
   bot.config.eventsDelay = 0;
   bot.config.pulls.status.mergeConflicts.comment = true;
   const scope = nock("https://api.github.com")
-    .get("/repos/zulip/zulipbot/pulls")
+    .get("/repos/zulip/zulipbot/pulls?per_page=100")
     .reply(200, []);
 
   const response = push.run(bot, mainPayload);

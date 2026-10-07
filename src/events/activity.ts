@@ -18,6 +18,7 @@ export const run = async function (bot: Bot) {
       {
         owner: repositoryOwner,
         repo: repositoryName,
+        per_page: 100,
       },
     )) {
       await scrapePulls(bot, response.data, referenceList);
@@ -134,6 +135,7 @@ async function scrapeInactiveIssues(bot: Bot, references: Map<string, number>) {
     {
       filter: "all",
       labels: bot.config.activity.issues.inProgress ?? undefined,
+      per_page: 100,
     },
   )) {
     for (const issue of response.data) {
@@ -187,6 +189,7 @@ async function scrapeInactiveIssues(bot: Bot, references: Map<string, number>) {
           owner: repositoryOwner,
           repo: repositoryName,
           issue_number: number,
+          per_page: 100,
         },
       );
 

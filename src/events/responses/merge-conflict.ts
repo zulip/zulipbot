@@ -27,6 +27,7 @@ export const run = async function (
         {
           owner: repositoryOwner,
           repo: repositoryName,
+          per_page: 100,
         },
       )) {
         for (const pull of response.data) {
@@ -58,8 +59,8 @@ async function check(
   // Use a strict false check; unknown merge conflict statuses return null
   if (pull.data.mergeable !== false) return;
 
-  // Labels are already included in the pull request response, so use those
-  // instead of fetching them again.
+  // Labels are already included in the pull request response, so check them
+  // here (before any further API calls) instead of fetching them again.
   const isInactive = pull.data.labels.some(
     (l) => l.name === bot.config.activity.inactive,
   );
@@ -90,6 +91,7 @@ async function check(
       owner: repositoryOwner,
       repo: repositoryName,
       pull_number: number,
+      per_page: 100,
     },
   )) {
     const last = response.data.at(-1);
