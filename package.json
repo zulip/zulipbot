@@ -16,7 +16,7 @@
   "scripts": {
     "start": "node --disable-proto=throw --disallow-code-generation-from-strings ./src/index.ts",
     "pretest": "tsc && eslint && prettier --check .",
-    "test:node": "env NODE_ENV=test node --test --experimental-test-coverage --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=lcov.info --disable-proto=throw --disallow-code-generation-from-strings",
+    "test:node": "env NODE_ENV=test node --test --test-randomize --experimental-test-coverage --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=lcov.info --disable-proto=throw --disallow-code-generation-from-strings",
     "test": "node --run test:node"
   },
   "keywords": [

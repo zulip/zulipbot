@@ -1,10 +1,22 @@
-import { test } from "node:test";
+import { afterEach, test } from "node:test";
+import assert from "node:assert/strict";
 import type { EmitterWebhookEvent } from "@octokit/webhooks/types";
 import nock from "nock";
 import { partialMock } from "partial-mock";
 import { assertDefined } from "ts-extras";
-import { bot } from "../../../../src/bot.ts";
+import { makeBot as makeTestBot } from "../../../../support/bot.ts";
 import * as mergeConflict from "../../../../src/events/responses/merge-conflict.ts";
+
+afterEach(() => {
+  const areAllMocksDone = nock.isDone();
+  const pendingMocks = nock.pendingMocks();
+  nock.cleanAll();
+
+  assert.ok(
+    areAllMocksDone,
+    `Not all Nock interceptors were used: ${pendingMocks.join(", ")}`,
+  );
+});
 
 const repo: EmitterWebhookEvent<"push">["payload"]["repository"] = partialMock({
   name: "zulipbot",
@@ -12,6 +24,7 @@ const repo: EmitterWebhookEvent<"push">["payload"]["repository"] = partialMock({
 });
 
 void test("merge-conflict: Posts warning comment on mergeable=false PR", async () => {
+  const bot = makeTestBot();
   bot.cfg.pulls.status.mergeConflicts.branch = "main";
   bot.cfg.pulls.status.mergeConflicts.comment = true;
   bot.cfg.pulls.status.mergeConflicts.label = null;
@@ -45,6 +58,7 @@ void test("merge-conflict: Posts warning comment on mergeable=false PR", async (
 });
 
 void test("merge-conflict: Skips warning when inactive label is present", async () => {
+  const bot = makeTestBot();
   bot.cfg.pulls.status.mergeConflicts.branch = "main";
   bot.cfg.pulls.status.mergeConflicts.comment = true;
   bot.cfg.pulls.status.mergeConflicts.label = null;

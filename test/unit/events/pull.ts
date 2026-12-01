@@ -1,9 +1,21 @@
-import { test } from "node:test";
+import { afterEach, test } from "node:test";
+import assert from "node:assert/strict";
 import type { EmitterWebhookEvent } from "@octokit/webhooks";
 import nock from "nock";
 import { partialMock } from "partial-mock";
-import { bot } from "../../../src/bot.ts";
+import { makeBot as makeTestBot } from "../../../support/bot.ts";
 import * as pull from "../../../src/events/pull.ts";
+
+afterEach(() => {
+  const areAllMocksDone = nock.isDone();
+  const pendingMocks = nock.pendingMocks();
+  nock.cleanAll();
+
+  assert.ok(
+    areAllMocksDone,
+    `Not all Nock interceptors were used: ${pendingMocks.join(", ")}`,
+  );
+});
 
 const payload: EmitterWebhookEvent<
   "pull_request" | "pull_request_review"
@@ -25,6 +37,7 @@ const payload: EmitterWebhookEvent<
 });
 
 void test("pull: Ignore empty body", async () => {
+  const bot = makeTestBot();
   const scope = nock("https://api.github.com")
     .get("/repos/zulip/zulipbot/issues/69/labels")
     .reply(200, [{ name: "enhancement" }])
@@ -42,6 +55,7 @@ void test("pull: Ignore empty body", async () => {
 });
 
 void test('pull: Single missing reference uses "it" pronoun', async () => {
+  const bot = makeTestBot();
   const referencePayload: EmitterWebhookEvent<
     "pull_request" | "pull_request_review"
   >["payload"] = partialMock({
@@ -82,6 +96,7 @@ void test('pull: Single missing reference uses "it" pronoun', async () => {
 });
 
 void test('pull: Multiple missing references use "them" pronoun', async () => {
+  const bot = makeTestBot();
   const referencePayload: EmitterWebhookEvent<
     "pull_request" | "pull_request_review"
   >["payload"] = partialMock({
@@ -124,6 +139,7 @@ void test('pull: Multiple missing references use "them" pronoun', async () => {
 });
 
 void test("pull: Size label reflects additions + deletions from payload", async () => {
+  const bot = makeTestBot();
   const bigPayload: EmitterWebhookEvent<
     "pull_request" | "pull_request_review"
   >["payload"] = partialMock({
@@ -197,6 +213,7 @@ function referencing(number: number) {
 }
 
 void test("pull: Copies labels from a referenced issue, except excluded ones", async () => {
+  const bot = makeTestBot();
   const scope = referencing(73)
     .get("/repos/zulip/zulipbot/issues/42/labels")
     .reply(200, [{ name: "bug" }, { name: "help wanted" }])
@@ -208,6 +225,7 @@ void test("pull: Copies labels from a referenced issue, except excluded ones", a
 });
 
 void test("pull: Copies no labels when copying is off", async () => {
+  const bot = makeTestBot();
   const { labels } = bot.cfg.pulls.references;
   bot.cfg.pulls.references.labels = false;
   try {
