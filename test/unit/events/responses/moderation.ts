@@ -1,9 +1,21 @@
-import { test, type TestContext } from "node:test";
+import { afterEach, test, type TestContext } from "node:test";
+import assert from "node:assert/strict";
 import type { EmitterWebhookEvent } from "@octokit/webhooks";
 import nock from "nock";
 import { type DeepPartial, partialMock } from "partial-mock";
-import { bot } from "../../../../src/bot.ts";
+import { makeBot as makeTestBot } from "../../../../support/bot.ts";
 import * as moderation from "../../../../src/events/responses/moderation.ts";
+
+afterEach(() => {
+  const areAllMocksDone = nock.isDone();
+  const pendingMocks = nock.pendingMocks();
+  nock.cleanAll();
+
+  assert.ok(
+    areAllMocksDone,
+    `Not all Nock interceptors were used: ${pendingMocks.join(", ")}`,
+  );
+});
 
 type PullPayload = EmitterWebhookEvent<"pull_request">["payload"];
 type OpenedPayload = EmitterWebhookEvent<"pull_request.opened">["payload"];
@@ -132,6 +144,7 @@ void test("moderation: Ignores closed PRs", (t: TestContext) => {
 });
 
 void test("moderation: Drafts are not eligible", async (t: TestContext) => {
+  const bot = makeTestBot();
   const payload = opened({ draft: true });
   t.assert.strictEqual(
     await moderation.isEligible(bot, payload.pull_request, payload.repository),
@@ -140,6 +153,7 @@ void test("moderation: Drafts are not eligible", async (t: TestContext) => {
 });
 
 void test("moderation: WIP PRs are not eligible", async (t: TestContext) => {
+  const bot = makeTestBot();
   const payload = opened({ title: "wip: compose: Fix the typo." });
   t.assert.strictEqual(
     await moderation.isEligible(bot, payload.pull_request, payload.repository),
@@ -148,6 +162,7 @@ void test("moderation: WIP PRs are not eligible", async (t: TestContext) => {
 });
 
 void test("moderation: PRs by existing contributors are not eligible", async (t: TestContext) => {
+  const bot = makeTestBot();
   const scope = authorCommits([{ sha: "abc" }]);
   const payload = opened();
   t.assert.strictEqual(
@@ -158,6 +173,7 @@ void test("moderation: PRs by existing contributors are not eligible", async (t:
 });
 
 void test("moderation: PRs by new contributors are eligible", async (t: TestContext) => {
+  const bot = makeTestBot();
   const scope = authorCommits([]);
   const payload = opened();
   t.assert.strictEqual(
@@ -168,6 +184,7 @@ void test("moderation: PRs by new contributors are eligible", async (t: TestCont
 });
 
 void test("moderation: A failed contributor lookup does not make the author new", async (t: TestContext) => {
+  const bot = makeTestBot();
   const scope = nock("https://api.github.com")
     .get("/repos/zulip/zulipbot/commits")
     .query({ author: "octocat", per_page: "1" })
@@ -181,6 +198,7 @@ void test("moderation: A failed contributor lookup does not make the author new"
 });
 
 void test("moderation: Context fetches every page of files once", async (t: TestContext) => {
+  const bot = makeTestBot();
   const scope = nock("https://api.github.com")
     .get("/repos/zulip/zulipbot/pulls/12/files")
     .query({ per_page: "100" })
@@ -208,6 +226,7 @@ void test("moderation: Context fetches every page of files once", async (t: Test
 });
 
 void test("moderation: Context accepts a file list shorter than the PR's count", async (t: TestContext) => {
+  const bot = makeTestBot();
   // A push between fetching the PR and listing its files can drop files.
   const scope = nock("https://api.github.com")
     .get("/repos/zulip/zulipbot/pulls/12/files")
@@ -228,6 +247,7 @@ void test("moderation: Context accepts a file list shorter than the PR's count",
 });
 
 void test("moderation: Context rejects a file list at GitHub's limit", async (t: TestContext) => {
+  const bot = makeTestBot();
   const files = Array.from({ length: 100 }, (_, i) => ({
     filename: `f${i}`,
   }));
@@ -297,11 +317,13 @@ const passing = `@octocat, thanks for addressing the feedback in this comment! E
 const posted = (body: string) => [{ id: 7, user: { login: "zulipbot" }, body }];
 
 void test("moderation: Does nothing when disabled", async () => {
+  const bot = makeTestBot();
   bot.cfg.pulls.moderation.enabled = false;
   await moderation.run(bot, opened());
 });
 
 void test("moderation: Does not evaluate ineligible PRs", async () => {
+  const bot = makeTestBot();
   bot.cfg.pulls.moderation.enabled = true;
   const fetched = latest();
   const scope = authorCommits([{ sha: "abc" }]);
@@ -313,6 +335,7 @@ void test("moderation: Does not evaluate ineligible PRs", async () => {
 });
 
 void test("moderation: Judges the latest version of the PR", async () => {
+  const bot = makeTestBot();
   bot.cfg.pulls.moderation.enabled = true;
   const fetched = latest({ draft: true });
   await withChecks([fakeCheck("Unreachable.")], async () =>
@@ -322,6 +345,7 @@ void test("moderation: Judges the latest version of the PR", async () => {
 });
 
 void test("moderation: Skips a PR that closed after the event", async () => {
+  const bot = makeTestBot();
   bot.cfg.pulls.moderation.enabled = true;
   const fetched = latest({ state: "closed" });
   await withChecks([fakeCheck("Unreachable.")], async () =>
@@ -331,6 +355,7 @@ void test("moderation: Skips a PR that closed after the event", async () => {
 });
 
 void test("moderation: Posts one comment with every finding in check order", async (t: TestContext) => {
+  const bot = makeTestBot();
   bot.cfg.pulls.moderation.enabled = true;
   bot.cfg.auth.username = "zulipbot";
   const fetched = latest();
@@ -360,6 +385,7 @@ void test("moderation: Posts one comment with every finding in check order", asy
 });
 
 void test("moderation: Edits the comment when the findings change", async () => {
+  const bot = makeTestBot();
   bot.cfg.pulls.moderation.enabled = true;
   bot.cfg.auth.username = "zulipbot";
   const fetched = latest();
@@ -378,6 +404,7 @@ void test("moderation: Edits the comment when the findings change", async () => 
 });
 
 void test("moderation: Leaves the comment alone when nothing changed", async () => {
+  const bot = makeTestBot();
   bot.cfg.pulls.moderation.enabled = true;
   bot.cfg.auth.username = "zulipbot";
   const fetched = latest();
@@ -392,6 +419,7 @@ void test("moderation: Leaves the comment alone when nothing changed", async () 
 });
 
 void test("moderation: Edits the comment to passing once everything is fixed", async () => {
+  const bot = makeTestBot();
   bot.cfg.pulls.moderation.enabled = true;
   bot.cfg.auth.username = "zulipbot";
   const fetched = latest();
@@ -406,6 +434,7 @@ void test("moderation: Edits the comment to passing once everything is fixed", a
 });
 
 void test("moderation: Posts nothing for a PR that never had findings", async () => {
+  const bot = makeTestBot();
   bot.cfg.pulls.moderation.enabled = true;
   bot.cfg.auth.username = "zulipbot";
   const fetched = latest();
@@ -416,6 +445,7 @@ void test("moderation: Posts nothing for a PR that never had findings", async ()
 });
 
 void test("moderation: Events arriving together post one comment", async () => {
+  const bot = makeTestBot();
   bot.cfg.pulls.moderation.enabled = true;
   bot.cfg.auth.username = "zulipbot";
   // The comments list reflects what was posted so far, so two events

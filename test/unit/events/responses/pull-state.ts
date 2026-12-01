@@ -1,8 +1,22 @@
-import { test, type TestContext } from "node:test";
-import { bot } from "../../../../src/bot.ts";
+import { afterEach, test, type TestContext } from "node:test";
+import assert from "node:assert/strict";
+import nock from "nock";
+import { makeBot as makeTestBot } from "../../../../support/bot.ts";
 import { isWip } from "../../../../src/events/responses/pull-state.ts";
 
+afterEach(() => {
+  const areAllMocksDone = nock.isDone();
+  const pendingMocks = nock.pendingMocks();
+  nock.cleanAll();
+
+  assert.ok(
+    areAllMocksDone,
+    `Not all Nock interceptors were used: ${pendingMocks.join(", ")}`,
+  );
+});
+
 void test("pull-state: Titles marking work in progress are WIP", (t: TestContext) => {
+  const bot = makeTestBot();
   const titles = [
     "WIP: compose: Fix the typo.",
     "[wip] compose: Fix the typo.",
@@ -16,6 +30,7 @@ void test("pull-state: Titles marking work in progress are WIP", (t: TestContext
 });
 
 void test("pull-state: Words that contain wip are not WIP", (t: TestContext) => {
+  const bot = makeTestBot();
   t.assert.strictEqual(
     isWip(bot, "drafts: Wipe saved drafts on logout."),
     false,
@@ -23,6 +38,7 @@ void test("pull-state: Words that contain wip are not WIP", (t: TestContext) => 
 });
 
 void test("pull-state: Nothing is WIP without a configured pattern", (t: TestContext) => {
+  const bot = makeTestBot();
   const { wip } = bot.cfg.pulls.status;
   bot.cfg.pulls.status.wip = null;
   try {

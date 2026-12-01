@@ -1,10 +1,23 @@
-import { test } from "node:test";
+import { afterEach, test } from "node:test";
+import assert from "node:assert/strict";
 import nock from "nock";
 import { assertDefined } from "ts-extras";
-import { bot } from "../../../src/bot.ts";
+import { makeBot as makeTestBot } from "../../../support/bot.ts";
 import { activity } from "../../../src/events/index.ts";
 
+afterEach(() => {
+  const areAllMocksDone = nock.isDone();
+  const pendingMocks = nock.pendingMocks();
+  nock.cleanAll();
+
+  assert.ok(
+    areAllMocksDone,
+    `Not all Nock interceptors were used: ${pendingMocks.join(", ")}`,
+  );
+});
+
 void test("activity: Handle multiple and missing issue references", async () => {
+  const bot = makeTestBot();
   bot.cfg.activity.check.repositories = ["zulip/zulip"];
 
   const scope = nock("https://api.github.com")
@@ -36,6 +49,7 @@ void test("activity: Handle multiple and missing issue references", async () => 
 });
 
 void test("activity: Continues past inactive issue with no assignees", async () => {
+  const bot = makeTestBot();
   bot.cfg.activity.check.repositories = ["zulip/zulip"];
   bot.cfg.activity.check.limit = 4;
   bot.cfg.activity.check.reminder = 10;
@@ -85,6 +99,7 @@ void test("activity: Continues past inactive issue with no assignees", async () 
 });
 
 void test("activity: Unassigns and upgrades warning when prior inactive comment exists", async () => {
+  const bot = makeTestBot();
   bot.cfg.activity.check.repositories = ["zulip/zulip"];
   bot.cfg.activity.check.limit = 4;
   bot.cfg.activity.check.reminder = 10;
@@ -139,6 +154,7 @@ void test("activity: Unassigns and upgrades warning when prior inactive comment 
 });
 
 void test("activity: Skips issues whose PRs are under review", async () => {
+  const bot = makeTestBot();
   bot.cfg.activity.check.repositories = ["zulip/zulip"];
   bot.cfg.activity.check.limit = 4;
   bot.cfg.activity.check.reminder = 10;
@@ -215,6 +231,7 @@ void test("activity: Skips issues whose PRs are under review", async () => {
 });
 
 void test("activity: Still warns if underReview.ignore is off", async () => {
+  const bot = makeTestBot();
   bot.cfg.activity.check.repositories = ["zulip/zulip"];
   bot.cfg.activity.check.limit = 4;
   bot.cfg.activity.check.reminder = 10;

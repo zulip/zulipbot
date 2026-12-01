@@ -1,10 +1,21 @@
-import { test, type TestContext } from "node:test";
+import { afterEach, test, type TestContext } from "node:test";
+import assert from "node:assert/strict";
 import nock from "nock";
 import { partialMock } from "partial-mock";
-import { assertDefined } from "ts-extras";
-import { bot } from "../../../src/bot.ts";
+import { makeBot as makeTestBot } from "../../../support/bot.ts";
 import * as add from "../../../src/commands/add.ts";
 import type { CommandPayload } from "../../../src/commands/index.ts";
+
+afterEach(() => {
+  const areAllMocksDone = nock.isDone();
+  const pendingMocks = nock.pendingMocks();
+  nock.cleanAll();
+
+  assert.ok(
+    areAllMocksDone,
+    `Not all Nock interceptors were used: ${pendingMocks.join(", ")}`,
+  );
+});
 
 const payload: CommandPayload = partialMock({
   repository: {
@@ -25,12 +36,10 @@ const payload: CommandPayload = partialMock({
 
 const repoLabels = [{ name: "test" }, { name: "test2" }, { name: "bug" }];
 
-const template = bot.templates.get("labelError");
-assertDefined(template);
-template.content = "{labels} {labelList} {exist} {beState} {action} {type}.";
-bot.templates.set("labelError", template);
-
 void test("add: Reject if self-labelling enabled with different commenter", async (t: TestContext) => {
+  const bot = makeTestBot({
+    labelError: "{labels} {labelList} {exist} {beState} {action} {type}.",
+  });
   bot.cfg.issues.commands.label.self = true;
   const commenter = "octokitten";
   const args = '"bug"';
@@ -41,6 +50,9 @@ void test("add: Reject if self-labelling enabled with different commenter", asyn
 });
 
 void test("add: Reject if self-labelling users excludes commenter", async (t: TestContext) => {
+  const bot = makeTestBot({
+    labelError: "{labels} {labelList} {exist} {beState} {action} {type}.",
+  });
   bot.cfg.issues.commands.label.self = {
     users: ["octocat"],
   };
@@ -53,6 +65,9 @@ void test("add: Reject if self-labelling users excludes commenter", async (t: Te
 });
 
 void test("add: Reject if invalid arguments were provided", async (t: TestContext) => {
+  const bot = makeTestBot({
+    labelError: "{labels} {labelList} {exist} {beState} {action} {type}.",
+  });
   const commenter = "octocat";
   const args = "no arguments";
 
@@ -62,6 +77,9 @@ void test("add: Reject if invalid arguments were provided", async (t: TestContex
 });
 
 void test("add: Add appropriate labels", async () => {
+  const bot = makeTestBot({
+    labelError: "{labels} {labelList} {exist} {beState} {action} {type}.",
+  });
   bot.cfg.issues.commands.label.self = false;
   const commenter = "octocat";
   const args = '"bug"';
@@ -88,6 +106,9 @@ const payload2: CommandPayload = partialMock({
 });
 
 void test("add: Add appropriate label and reject label not in repository", async () => {
+  const bot = makeTestBot({
+    labelError: "{labels} {labelList} {exist} {beState} {action} {type}.",
+  });
   const commenter = "octocat";
   const args = '"bug" "invalid"';
   const error = 'Label "invalid" does not exist was added to pull request.';
@@ -106,6 +127,9 @@ void test("add: Add appropriate label and reject label not in repository", async
 });
 
 void test("add: Add appropriate labels and reject labels not in repository", async () => {
+  const bot = makeTestBot({
+    labelError: "{labels} {labelList} {exist} {beState} {action} {type}.",
+  });
   const commenter = "octocat";
   const args = '"bug" "a" "b"';
   const error = 'Labels "a", "b" do not exist were added to issue.';
@@ -124,6 +148,9 @@ void test("add: Add appropriate labels and reject labels not in repository", asy
 });
 
 void test("add: Add appropriate labels and reject already added label", async () => {
+  const bot = makeTestBot({
+    labelError: "{labels} {labelList} {exist} {beState} {action} {type}.",
+  });
   const commenter = "octocat";
   const args = '"bug" "test"';
   const error = 'Label "test" already exists was added to pull request.';
@@ -142,6 +169,9 @@ void test("add: Add appropriate labels and reject already added label", async ()
 });
 
 void test("add: Add appropriate labels and reject already added labels", async () => {
+  const bot = makeTestBot({
+    labelError: "{labels} {labelList} {exist} {beState} {action} {type}.",
+  });
   const commenter = "octocat";
   const args = '"test" "test2"';
   const error = 'Labels "test", "test2" already exist were added to issue.';
