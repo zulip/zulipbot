@@ -87,7 +87,8 @@ export const pulls = {
       label: "has conflicts",
       comment: true,
     },
-    wip: "[WIP]",
+    // "wip" as a word anywhere, so "WIP:", "[wip]" and "[ai] [WIP]" all count
+    wip: /\bwip\b/iv,
     size: {
       labels: new Map([
         ["size: XS", 0],
@@ -103,6 +104,11 @@ export const pulls = {
     required: true,
     labels: {
       exclude: ["in progress", "help wanted"],
+    },
+  },
+  moderation: {
+    screenshots: {
+      paths: ["web/styles/", "web/templates/", "templates/", "help/"],
     },
   },
 };
@@ -132,6 +138,10 @@ export const activity = {
     },
     needsReview: {
       label: "needs review",
+      ignore: true,
+    },
+    underReview: {
+      labels: ["maintainer review", "integration review"],
       ignore: true,
     },
   },

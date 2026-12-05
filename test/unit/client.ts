@@ -2,28 +2,28 @@ import process from "node:process";
 import { test, type TestContext } from "node:test";
 import { RequestError } from "@octokit/request-error";
 import nock from "nock";
-import { Client } from "../../src/client.ts";
+import { Bot } from "../../src/bot.ts";
 
 /**
- * The shared `client` singleton has throttling disabled under
- * `NODE_ENV=test` (see client.ts), so its retry/throttle hooks never run
+ * The shared `bot` singleton has throttling disabled under
+ * `NODE_ENV=test` (see bot.ts), so its retry/throttle hooks never run
  * against real requests in the rest of the test suite. To exercise them
  * here, construct a separate client with throttling enabled by flipping
  * `NODE_ENV` just for the constructor call, then restoring it.
  */
 
-function createThrottledClient() {
+function createThrottledBot() {
   const originalEnv = process.env["NODE_ENV"];
   process.env["NODE_ENV"] = "production";
   try {
-    return new Client();
+    return new Bot();
   } finally {
     process.env["NODE_ENV"] = originalEnv;
   }
 }
 
 void test("client: Retries once after a secondary rate limit, then succeeds", async (t: TestContext) => {
-  const throttledClient = createThrottledClient();
+  const throttledBot = createThrottledBot();
 
   const scope = nock("https://api.github.com")
     .get("/repos/zulip/zulipbot/pulls/1")
@@ -35,7 +35,7 @@ void test("client: Retries once after a secondary rate limit, then succeeds", as
     .get("/repos/zulip/zulipbot/pulls/1")
     .reply(200, { number: 1 });
 
-  const response = await throttledClient.pulls.get({
+  const response = await throttledBot.octokit.pulls.get({
     owner: "zulip",
     repo: "zulipbot",
     pull_number: 1,
@@ -46,7 +46,7 @@ void test("client: Retries once after a secondary rate limit, then succeeds", as
 });
 
 void test("client: Aborts after repeated secondary rate limits", async (t: TestContext) => {
-  const throttledClient = createThrottledClient();
+  const throttledBot = createThrottledBot();
 
   const scope = nock("https://api.github.com")
     .get("/repos/zulip/zulipbot/pulls/2")
@@ -58,7 +58,7 @@ void test("client: Aborts after repeated secondary rate limits", async (t: TestC
     );
 
   await t.assert.rejects(
-    throttledClient.pulls.get({
+    throttledBot.octokit.pulls.get({
       owner: "zulip",
       repo: "zulipbot",
       pull_number: 2,

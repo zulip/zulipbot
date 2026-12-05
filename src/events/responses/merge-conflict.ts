@@ -1,15 +1,13 @@
-import type { components } from "@octokit/openapi-webhooks-types";
+import type { EmitterWebhookEvent } from "@octokit/webhooks/types";
 import { assertDefined, assertPresent } from "ts-extras";
-import type { Client } from "../../client.ts";
+import type { Bot } from "../../bot.ts";
 
 let isSweepInProgress = false;
 let wasSweepRequested = false;
 
 export const run = async function (
-  this: Client,
-  repo:
-    | components["schemas"]["repository"]
-    | components["schemas"]["webhook-push"]["repository"],
+  bot: Bot,
+  repo: EmitterWebhookEvent<"push">["payload"]["repository"],
 ) {
   if (isSweepInProgress) {
     wasSweepRequested = true;
@@ -24,13 +22,16 @@ export const run = async function (
       assertPresent(repo.owner);
       const repoOwner = repo.owner.login;
 
-      for await (const response of this.paginate.iterator(this.pulls.list, {
-        owner: repoOwner,
-        repo: repoName,
-        per_page: 100,
-      })) {
+      for await (const response of bot.octokit.paginate.iterator(
+        bot.octokit.pulls.list,
+        {
+          owner: repoOwner,
+          repo: repoName,
+          per_page: 100,
+        },
+      )) {
         for (const pull of response.data) {
-          await check.call(this, pull.number, repo);
+          await check(bot, pull.number, repo);
         }
       }
     } while (wasSweepRequested);
@@ -40,18 +41,16 @@ export const run = async function (
 };
 
 async function check(
-  this: Client,
+  bot: Bot,
   number: number,
-  repo:
-    | components["schemas"]["repository"]
-    | components["schemas"]["webhook-push"]["repository"],
+  repo: EmitterWebhookEvent<"push">["payload"]["repository"],
 ) {
   const repoName = repo.name;
   assertPresent(repo.owner);
   const repoOwner = repo.owner.login;
-  const { branch, label, comment } = this.cfg.pulls.status.mergeConflicts;
+  const { branch, label, comment } = bot.cfg.pulls.status.mergeConflicts;
 
-  const pull = await this.pulls.get({
+  const pull = await bot.octokit.pulls.get({
     owner: repoOwner,
     repo: repoName,
     pull_number: number,
@@ -63,14 +62,14 @@ async function check(
   // Labels are already included in the pull request response, so check them
   // here (before any further API calls) instead of fetching them again.
   const isInactive = pull.data.labels.some(
-    (l) => l.name === this.cfg.activity.inactive,
+    (l) => l.name === bot.cfg.activity.inactive,
   );
 
   if (isInactive) return;
 
   const username = pull.data.user.login;
 
-  const template = this.templates.get("mergeConflictWarning");
+  const template = bot.templates.get("mergeConflictWarning");
   assertDefined(template);
   const warning = template.format({
     username,
@@ -86,12 +85,15 @@ async function check(
   });
 
   let lastCommitTime: string | undefined;
-  for await (const response of this.paginate.iterator(this.pulls.listCommits, {
-    owner: repoOwner,
-    repo: repoName,
-    pull_number: number,
-    per_page: 100,
-  })) {
+  for await (const response of bot.octokit.paginate.iterator(
+    bot.octokit.pulls.listCommits,
+    {
+      owner: repoOwner,
+      repo: repoName,
+      pull_number: number,
+      per_page: 100,
+    },
+  )) {
     const last = response.data.at(-1);
     if (last) lastCommitTime = last.commit.committer?.date ?? lastCommitTime;
   }
@@ -103,7 +105,7 @@ async function check(
   );
 
   if (!hasWarnComment && comment) {
-    await this.issues.createComment({
+    await bot.octokit.issues.createComment({
       owner: repoOwner,
       repo: repoName,
       issue_number: number,
@@ -112,7 +114,7 @@ async function check(
   }
 
   if (label !== null) {
-    await this.issues.addLabels({
+    await bot.octokit.issues.addLabels({
       owner: repoOwner,
       repo: repoName,
       issue_number: number,

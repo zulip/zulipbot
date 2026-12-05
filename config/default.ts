@@ -66,7 +66,8 @@ export const pulls = {
       label: safeCastTo<string | null>(null),
       comment: false,
     },
-    wip: safeCastTo<string | null>(null),
+    // Titles matching this are work in progress
+    wip: safeCastTo<RegExp | null>(null),
     size: {
       labels: safeCastTo<Map<string, number> | null>(null),
       exclude: new Array<string>(),
@@ -79,6 +80,14 @@ export const pulls = {
       | { include: string[]; exclude?: never }
       | { include?: never; exclude: string[] }
     >(false),
+  },
+  // ZulipBot 2.0 checks for ready pull requests from new contributors
+  moderation: {
+    enabled: false,
+    // Changes under these path prefixes need screenshots
+    screenshots: {
+      paths: new Array<string>(),
+    },
   },
 };
 
@@ -109,6 +118,10 @@ export const activity = {
     },
     needsReview: {
       label: safeCastTo<string | null>(null),
+      ignore: false,
+    },
+    underReview: {
+      labels: new Array<string>(),
       ignore: false,
     },
   },

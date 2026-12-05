@@ -1,35 +1,35 @@
-import type { components } from "@octokit/openapi-webhooks-types";
+import type { EmitterWebhookEvent } from "@octokit/webhooks/types";
 import { assertDefined, assertPresent } from "ts-extras";
-import type { Client } from "../../client.ts";
+import type { Bot } from "../../bot.ts";
 
 const recentlyClosed = new Map();
 
 export const close = function (
-  this: Client,
-  issue: components["schemas"]["webhook-issues-closed"]["issue"],
-  repo: components["schemas"]["repository-webhooks"],
+  bot: Bot,
+  issue: EmitterWebhookEvent<"issues.closed">["payload"]["issue"],
+  repo: EmitterWebhookEvent<"issues">["payload"]["repository"],
 ) {
   recentlyClosed.set(issue.id, issue);
 
   setTimeout(
     () => {
-      void clearClosed.call(this, issue, repo);
+      void clearClosed(bot, issue, repo);
     },
-    this.cfg.eventsDelay * 60 * 1000,
+    bot.cfg.eventsDelay * 60 * 1000,
   );
 };
 
 export const reopen = function (
-  this: Client,
-  issue: components["schemas"]["webhook-issues-reopened"]["issue"],
+  _bot: Bot,
+  issue: EmitterWebhookEvent<"issues.reopened">["payload"]["issue"],
 ) {
   if (recentlyClosed.has(issue.id)) recentlyClosed.delete(issue.id);
 };
 
 async function clearClosed(
-  this: Client,
-  issue: components["schemas"]["webhook-issues-closed"]["issue"],
-  repo: components["schemas"]["repository-webhooks"],
+  bot: Bot,
+  issue: EmitterWebhookEvent<"issues.closed">["payload"]["issue"],
+  repo: EmitterWebhookEvent<"issues">["payload"]["repository"],
 ) {
   const repoOwner = repo.owner.login;
   const repoName = repo.name;
@@ -42,7 +42,7 @@ async function clearClosed(
     return;
   }
 
-  await this.issues.removeAssignees({
+  await bot.octokit.issues.removeAssignees({
     owner: repoOwner,
     repo: repoName,
     issue_number: issue.number,
@@ -53,16 +53,17 @@ async function clearClosed(
 }
 
 export const progress = async function (
-  this: Client,
-  payload: components["schemas"][
-    "webhook-issues-assigned" | "webhook-issues-unassigned"],
+  bot: Bot,
+  payload: EmitterWebhookEvent<
+    "issues.assigned" | "issues.unassigned"
+  >["payload"],
 ) {
   assertPresent(payload.assignee);
   const action = payload.action;
   const number = payload.issue.number;
   const repoOwner = payload.repository.owner.login;
   const repoName = payload.repository.name;
-  const label = this.cfg.activity.issues.inProgress;
+  const label = bot.cfg.activity.issues.inProgress;
   assertDefined(label);
   assertDefined(payload.issue.labels);
   const isLabeled = payload.issue.labels.some((l) => l.name === label);
@@ -73,14 +74,14 @@ export const progress = async function (
   );
 
   if (action === "assigned" && !isLabeled) {
-    await this.issues.addLabels({
+    await bot.octokit.issues.addLabels({
       owner: repoOwner,
       repo: repoName,
       issue_number: number,
       labels: [label],
     });
   } else if (action === "unassigned" && !isAssigned && isLabeled) {
-    await this.issues.removeLabel({
+    await bot.octokit.issues.removeLabel({
       owner: repoOwner,
       repo: repoName,
       issue_number: number,

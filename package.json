@@ -12,7 +12,7 @@
   "engines": {
     "node": ">=22.11.0"
   },
-  "packageManager": "pnpm@12.5.1+sha512.e3f305bc784a2bc89f5ad3b6138889470fae8d2af5f36b61216ec91c2c3d64089775f9de38aac331044ea40f245cb0d5666392dfdf65824e1907ef6a2c62de5f",
+  "packageManager": "pnpm@12.18.0+sha512.9d7882d5dc82147ecfc4e062aa34834e0ad0296710a1837a1115ae012127d36b7109e321ac1598a1dd0a65597681b1e99917e12ed0d749eae91187943363beb3",
   "scripts": {
     "start": "node --disable-proto=throw --disallow-code-generation-from-strings ./src/index.ts",
     "pretest": "tsc && eslint && prettier --check .",
@@ -28,29 +28,27 @@
     "synicalsyntax"
   ],
   "dependencies": {
-    "@octokit/plugin-retry": "^8.1.0",
-    "@octokit/plugin-throttling": "^11.0.3",
-    "@octokit/request-error": "^7.1.0",
+    "@octokit/plugin-retry": "^8.1.1",
+    "@octokit/plugin-throttling": "^11.0.5",
+    "@octokit/request-error": "^7.1.2",
     "@octokit/rest": "^22.0.1",
     "@octokit/webhooks": "^14.2.0",
-    "express": "^5.2.1",
+    "express": "^5.3.0",
     "lodash": "^4.18.1",
-    "ts-extras": "^1.0.0"
+    "ts-extras": "^2.0.0"
   },
   "devDependencies": {
-    "@octokit/openapi-types": "^27.0.0",
-    "@octokit/openapi-webhooks-types": "^12.1.0",
     "@types/express": "^5.0.6",
-    "@types/lodash": "^4.17.24",
-    "@types/node": "^22.19.21",
+    "@types/lodash": "^4.17.27",
+    "@types/node": "^22.20.5",
     "@typescript/native": "npm:typescript@^7.0.2",
-    "eslint": "^10.5.0",
+    "eslint": "^10.14.0",
     "eslint-config-prettier": "^10.1.8",
-    "eslint-config-xo": "^3.0.1",
-    "nock": "^14.0.15",
+    "eslint-config-xo": "^7.0.0",
+    "nock": "^15.0.6",
     "partial-mock": "^1.1.0",
-    "prettier": "^3.8.4",
-    "type-fest": "^5.7.0",
+    "prettier": "^3.9.10",
+    "type-fest": "^5.10.0",
     "typescript": "npm:@typescript/typescript6@^6.0.2"
   }
 }
