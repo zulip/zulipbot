@@ -18,6 +18,7 @@ export const run = async function (bot: Bot) {
       {
         owner: repoOwner,
         repo: repoName,
+        per_page: 100,
       },
     )) {
       await scrapePulls(bot, response.data, referenceList);
@@ -38,18 +39,12 @@ async function scrapePulls(
 
   for (const pull of pulls) {
     let time = Date.parse(pull.updated_at);
-    const number = pull.number;
     const repoName = pull.base.repo.name;
-    const repoOwner = pull.base.repo.owner.login;
 
-    const response = await bot.octokit.issues.listLabelsOnIssue({
-      owner: repoOwner,
-      repo: repoName,
-      issue_number: number,
-    });
-
+    // Labels are already included in the pull request list response, so
+    // check them here instead of re-fetching them for every pull request.
     const labels = new Set<string | null>(
-      response.data.map((label) => label.name),
+      pull.labels.map((label) => label.name),
     );
 
     const isInactive = labels.has(bot.cfg.activity.inactive);
@@ -138,6 +133,7 @@ async function scrapeInactiveIssues(bot: Bot, references: Map<string, number>) {
     {
       filter: "all",
       labels: bot.cfg.activity.issues.inProgress ?? undefined,
+      per_page: 100,
     },
   )) {
     for (const issue of response.data) {

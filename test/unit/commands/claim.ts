@@ -74,7 +74,7 @@ void test("claim: Check labels before the assignee limit", async () => {
   // The issue is assigned and lacks "help wanted", so this is the
   // once-per-issue block warning rather than multipleClaimWarning.
   const scope = nock("https://api.github.com")
-    .get("/repos/zulip/zulipbot/issues/69/comments")
+    .get("/repos/zulip/zulipbot/issues/69/comments?per_page=100")
     .reply(200, [])
     .post("/repos/zulip/zulipbot/issues/69/comments", {
       body: "block octokitten",
@@ -181,7 +181,7 @@ void test("claim: Blocks claim if labels are missing", async () => {
   bot.templates.set("claimBlock", template);
 
   const scope = nock("https://api.github.com")
-    .get("/repos/zulip/zulipbot/issues/69/comments")
+    .get("/repos/zulip/zulipbot/issues/69/comments?per_page=100")
     .reply(200, [
       { user: { login: "octocat" }, body: "Can I work on this?" },
       // Only the bot's own warnings count.
@@ -199,7 +199,7 @@ void test("claim: Blocks claim if labels are missing", async () => {
 
 void test("claim: Doesn't repeat the block warning on an issue", async () => {
   const scope = nock("https://api.github.com")
-    .get("/repos/zulip/zulipbot/issues/69/comments")
+    .get("/repos/zulip/zulipbot/issues/69/comments?per_page=100")
     .reply(200, [
       {
         user: { login: "zulipbot" },
@@ -214,7 +214,7 @@ void test("claim: Doesn't repeat the block warning on an issue", async () => {
 
 void test("claim: Recognizes block warnings posted before the marker", async () => {
   const scope = nock("https://api.github.com")
-    .get("/repos/zulip/zulipbot/issues/69/comments")
+    .get("/repos/zulip/zulipbot/issues/69/comments?per_page=100")
     .reply(200, [
       {
         user: { login: "zulipbot" },
@@ -346,7 +346,7 @@ void test("claim: Assign if claim limit validation passed", async () => {
     .get(`/repos/zulip/zulipbot/commits`)
     .query({ author: commenter, per_page: 1 })
     .reply(200, [])
-    .get("/issues?filter=all&labels=in%20progress")
+    .get("/issues?filter=all&labels=in%20progress&per_page=100")
     .reply(200, [])
     .post("/repos/zulip/zulipbot/issues/69/assignees", {
       assignees: ["octocat"],
@@ -372,7 +372,7 @@ void test("claim: Reject claim limit validation failed", async () => {
     .get(`/repos/zulip/zulipbot/commits`)
     .query({ author: commenter, per_page: 1 })
     .reply(200, [])
-    .get("/issues?filter=all&labels=in%20progress")
+    .get("/issues?filter=all&labels=in%20progress&per_page=100")
     .reply(200, [{ assignees: [{ login: "octocat" }] }])
     .post("/repos/zulip/zulipbot/issues/69/comments", {
       body: "1 octocat issue",
@@ -394,7 +394,7 @@ void test("claim: Reject claim limit validation failed (limit over 1)", async ()
     .get(`/repos/zulip/zulipbot/commits`)
     .query({ author: commenter, per_page: 1 })
     .reply(200, [])
-    .get("/issues?filter=all&labels=in%20progress")
+    .get("/issues?filter=all&labels=in%20progress&per_page=100")
     .reply(200, [
       { assignees: [{ login: "octocat" }] },
       { assignees: [{ login: "octocat" }] },

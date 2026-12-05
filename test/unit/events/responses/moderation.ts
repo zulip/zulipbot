@@ -281,6 +281,7 @@ const fakeCheck =
     messages.map((message) => ({ check: "test", message }));
 
 const comments = "/repos/zulip/zulipbot/issues/12/comments";
+const commentsList = `${comments}?per_page=100`;
 const report = (findings: string) =>
   `@octocat, thanks for your pull request! Please address the following so it is ready for review:
 
@@ -343,7 +344,7 @@ void test("moderation: Posts one comment with every finding in check order", asy
     };
 
   const scope = authorCommits([])
-    .get(comments)
+    .get(commentsList)
     .reply(200, [])
     .post(comments, {
       body: report("- First.\n- Second,\n  on two lines."),
@@ -364,7 +365,7 @@ void test("moderation: Edits the comment when the findings change", async () => 
   bot.cfg.auth.username = "zulipbot";
   const fetched = latest();
   const scope = authorCommits([])
-    .get(comments)
+    .get(commentsList)
     .reply(200, posted(report("- Old.")))
     .patch("/repos/zulip/zulipbot/issues/comments/7", {
       body: report("- New."),
@@ -382,7 +383,7 @@ void test("moderation: Leaves the comment alone when nothing changed", async () 
   bot.cfg.auth.username = "zulipbot";
   const fetched = latest();
   const scope = authorCommits([])
-    .get(comments)
+    .get(commentsList)
     .reply(200, posted(report("- Same.")));
   await withChecks([fakeCheck("Same.")], async () =>
     moderation.run(bot, opened()),
@@ -396,7 +397,7 @@ void test("moderation: Edits the comment to passing once everything is fixed", a
   bot.cfg.auth.username = "zulipbot";
   const fetched = latest();
   const scope = authorCommits([])
-    .get(comments)
+    .get(commentsList)
     .reply(200, posted(report("- Fixed now.")))
     .patch("/repos/zulip/zulipbot/issues/comments/7", { body: passing })
     .reply(200);
@@ -409,7 +410,7 @@ void test("moderation: Posts nothing for a PR that never had findings", async ()
   bot.cfg.pulls.moderation.enabled = true;
   bot.cfg.auth.username = "zulipbot";
   const fetched = latest();
-  const scope = authorCommits([]).get(comments).reply(200, []);
+  const scope = authorCommits([]).get(commentsList).reply(200, []);
   await withChecks([fakeCheck()], async () => moderation.run(bot, opened()));
   fetched.done();
   scope.done();
@@ -429,7 +430,7 @@ void test("moderation: Events arriving together post one comment", async () => {
     .query({ author: "octocat", per_page: "1" })
     .times(2)
     .reply(200, [])
-    .get(comments)
+    .get(commentsList)
     .times(2)
     .reply(200, () => bodies.flatMap((body) => posted(body)))
     .post(comments)
