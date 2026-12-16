@@ -10,8 +10,12 @@ for the [Zulip organization](https://zulip.org) and its repositories. Written in
 Node.js, the bot manages issues and pull requests in the repository in order to
 create a better workflow for Zulip contributors.
 
-**zulipbot** lets contributors claim eligible issues without write access to
-the repository. It also monitors issues and pull requests and notifies
+**zulipbot**'s purpose is to work around various limitations in GitHub’s binary
+permissions and notifications systems to create a better workflow for our
+contributors. It allows anyone to perform issue triage (self-assigning and
+labeling issues), not just the core contributors trusted with full write access
+to the repository (which is the only model GitHub supports). Additionally,
+**zulipbot** monitors the activity of issues and pull requests, notifying
 contributors about new merge conflicts, continuous integration build results,
 inactivity, and more.
 
@@ -23,14 +27,10 @@ the **zulipbot wiki**.
 
 ## Usage
 
-With the [Zulip project configuration](../config/config-example.ts), only
-members of the Zulip GitHub organization can use **zulipbot** to add or
-remove labels on issues and pull requests. This restriction applies to
-`@zulipbot add`, `@zulipbot label`, `@zulipbot remove`, and `@zulipbot unlabel`,
-even on your own issues and pull requests.
-
-See the [zulipbot usage instructions](https://zulip.readthedocs.io/en/latest/contributing/zulipbot-usage.html)
-in the Zulip documentation.
+If you're using the [Zulip project configuration](../config/config-example.ts)
+(`./config/config-example.ts`), see zulipbot's [usage
+instructions](https://zulip.readthedocs.io/en/latest/contributing/zulipbot-usage.html)
+on the Zulip documentation.
 
 If you're using your own custom configuration (`./config/config.ts` is different
 from the Zulip project configuration), please visit the

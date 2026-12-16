@@ -1,7 +1,6 @@
 import type { RestEndpointMethodTypes } from "@octokit/rest";
 import { assertDefined } from "ts-extras";
 import type { Bot } from "../bot.ts";
-import { isOrgMember } from "../structures/membership.ts";
 import type { CommandAliases, CommandPayload } from "./index.ts";
 
 export const run = async function (
@@ -17,19 +16,14 @@ export const run = async function (
 > {
   const creator = payload.issue.user?.login;
   const self = bot.cfg.issues.commands.label.self;
-  const repoOwner = payload.repository.owner.login;
-
-  const membersOnly = bot.cfg.issues.commands.label.membersOnly
-  const isMember = membersOnly && await isOrgMember(bot, repoOwner, commenter);
-
   const isSelfLabel =
     typeof self === "object" ? !self.users.includes(commenter) : self;
-
-  const isAllowed = (!membersOnly || isMember) && (!isSelfLabel || creator === commenter);
+  const isForbidden = isSelfLabel && creator !== commenter;
   const rawLabels = args.match(/".*?"/gv);
-  if (!isAllowed || rawLabels === null) return;
+  if (isForbidden || rawLabels === null) return;
 
   const repoName = payload.repository.name;
+  const repoOwner = payload.repository.owner.login;
   const number = payload.issue.number;
   assertDefined(payload.issue.labels);
   const issueLabels = [...payload.issue.labels].map((label) => label.name);

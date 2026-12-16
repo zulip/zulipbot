@@ -28,9 +28,6 @@ assertDefined(template);
 template.content = "{labels} {labelList} {exist} {beState} {action} {type}.";
 bot.templates.set("labelError", template);
 
-// The example configuration enables this. Most tests here do not need it.
-bot.cfg.issues.commands.label.membersOnly = false;
-
 void test("remove: Reject if self-labelling enabled with different commenter", async (t: TestContext) => {
   bot.cfg.issues.commands.label.self = true;
   const commenter = "octokitten";
@@ -118,43 +115,5 @@ void test("remove: Remove appropriate labels with multiple rejection message", a
 
   await remove.run(bot, payload2, commenter, args);
 
-  scope.done();
-});
-
-void test("remove: Reject a non-member, also on their own issue", async (t: TestContext) => {
-  bot.cfg.issues.commands.label.membersOnly = true;
-  t.after(() => {
-    bot.cfg.issues.commands.label.membersOnly = false;
-  });
-  const commenter = "octocat";
-  const args = '"help wanted"';
-
-  const scope = nock("https://api.github.com")
-    .get("/orgs/zulip/members/octocat")
-    .reply(404);
-
-  const response = await remove.run(bot, payload, commenter, args);
-
-  t.assert.strictEqual(response, undefined);
-  scope.done();
-});
-
-void test("remove: Remove labels for a member", async (t: TestContext) => {
-  bot.cfg.issues.commands.label.membersOnly = true;
-  t.after(() => {
-    bot.cfg.issues.commands.label.membersOnly = false;
-  });
-  const commenter = "octocat";
-  const args = '"help wanted"';
-
-  const scope = nock("https://api.github.com")
-    .get("/orgs/zulip/members/octocat")
-    .reply(204)
-    .put("/repos/zulip/zulipbot/issues/69/labels", { labels: ["bug"] })
-    .reply(200);
-
-  const response = await remove.run(bot, payload, commenter, args);
-
-  t.assert.strictEqual(response, true);
   scope.done();
 });

@@ -44,9 +44,6 @@ export const issues = {
       add: new Array<string>(),
       remove: new Array<string>(),
       self: safeCastTo<boolean | { users: string[] }>(false),
-      // Only members of the organization that owns the repository can use
-      // the label commands. This also applies to users in `self.users`.
-      membersOnly: false,
     },
   },
   area: {
