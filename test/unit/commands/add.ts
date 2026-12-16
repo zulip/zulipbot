@@ -30,6 +30,9 @@ assertDefined(template);
 template.content = "{labels} {labelList} {exist} {beState} {action} {type}.";
 bot.templates.set("labelError", template);
 
+// The example configuration enables this. Most tests here do not need it.
+bot.cfg.issues.commands.label.membersOnly = false;
+
 void test("add: Reject if self-labelling enabled with different commenter", async (t: TestContext) => {
   bot.cfg.issues.commands.label.self = true;
   const commenter = "octokitten";
@@ -150,6 +153,45 @@ void test("add: Add appropriate labels and reject already added labels", async (
     .get("/repos/zulip/zulipbot/labels")
     .reply(200, repoLabels)
     .post("/repos/zulip/zulipbot/issues/69/comments", { body: error })
+    .reply(200);
+
+  await add.run(bot, payload, commenter, args);
+
+  scope.done();
+});
+
+void test("add: Reject a non-member, also on their own issue", async (t: TestContext) => {
+  bot.cfg.issues.commands.label.membersOnly = true;
+  t.after(() => {
+    bot.cfg.issues.commands.label.membersOnly = false;
+  });
+  const commenter = "octocat";
+  const args = '"help wanted"';
+
+  const scope = nock("https://api.github.com")
+    .get("/orgs/zulip/members/octocat")
+    .reply(404);
+
+  const response = await add.run(bot, payload, commenter, args);
+
+  t.assert.strictEqual(response, undefined);
+  scope.done();
+});
+
+void test("add: Add labels for a member", async (t: TestContext) => {
+  bot.cfg.issues.commands.label.membersOnly = true;
+  t.after(() => {
+    bot.cfg.issues.commands.label.membersOnly = false;
+  });
+  const commenter = "octocat";
+  const args = '"bug"';
+
+  const scope = nock("https://api.github.com")
+    .get("/orgs/zulip/members/octocat")
+    .reply(204)
+    .get("/repos/zulip/zulipbot/labels")
+    .reply(200, repoLabels)
+    .post("/repos/zulip/zulipbot/issues/69/labels", { labels: ["bug"] })
     .reply(200);
 
   await add.run(bot, payload, commenter, args);
