@@ -1,6 +1,6 @@
 {
   "compilerOptions": {
-    /* Type Checking */
+    // Type Checking
     "exactOptionalPropertyTypes": true,
     "noFallthroughCasesInSwitch": true,
     "noImplicitOverride": true,
@@ -11,29 +11,29 @@
     "noUnusedParameters": true,
     "strict": true,
 
-    /* Modules */
+    // Modules
     "allowImportingTsExtensions": true,
     "module": "nodenext",
     "noUncheckedSideEffectImports": true,
     "types": ["node"],
 
-    /* Emit */
+    // Emit
     "noEmit": true,
 
-    /* JavaScript Support */
+    // JavaScript Support
     "allowJs": true,
 
-    /* Editor Support */
+    // Editor Support
 
-    /* Interop Constraints */
+    // Interop Constraints
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true,
 
-    /* Language and Environment */
+    // Language and Environment
     "lib": ["esnext"],
     "target": "esnext",
 
-    /* Projects */
+    // Projects
     "composite": true
   }
 }
