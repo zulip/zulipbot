@@ -102,26 +102,26 @@ export class Context {
 
   async files(): Promise<File[]> {
     const { octokit } = this.#bot;
-    this.#files ??= octokit
-      .paginate(octokit.pulls.listFiles, {
+    this.#files ??= (async () => {
+      const files = await octokit.paginate(octokit.pulls.listFiles, {
         owner: this.repo.owner.login,
         repo: this.repo.name,
         pull_number: this.pull.number,
         per_page: 100,
-      })
-      .then((files) => {
-        // GitHub stops listing after 3000 files, so a list that long may
-        // be partial and miss findings. A shorter list is complete. It
-        // isn't compared with the PR's file count, which a push between
-        // the two requests can change.
-        if (files.length >= 3000) {
-          throw new Error(
-            `Listed ${files.length} files for ${this.repo.full_name}#${this.pull.number}, GitHub's limit`,
-          );
-        }
-
-        return files;
       });
+
+      // GitHub stops listing after 3000 files, so a list that long may
+      // be partial and miss findings. A shorter list is complete. It
+      // isn't compared with the PR's file count, which a push between
+      // the two requests can change.
+      if (files.length >= 3000) {
+        throw new Error(
+          `Listed ${files.length} files for ${this.repo.full_name}#${this.pull.number}, GitHub's limit`,
+        );
+      }
+
+      return files;
+    })();
     return this.#files;
   }
 }
@@ -220,10 +220,15 @@ export const run = async function (bot: Bot, payload: PullPayload) {
 
   const key = `${payload.repository.full_name}#${payload.pull_request.number}`;
   const previous = queues.get(key) ?? Promise.resolve();
-  // An earlier event's failure was already reported to its own caller.
-  const current = previous
-    .catch(() => undefined)
-    .then(async () => moderate(bot, payload));
+  const current = (async () => {
+    try {
+      await previous;
+    } catch {
+      // An earlier event's failure was already reported to its own caller.
+    }
+
+    return moderate(bot, payload);
+  })();
   queues.set(key, current);
   try {
     await current;
