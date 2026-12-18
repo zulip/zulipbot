@@ -55,10 +55,14 @@ class Template {
     parameters: RestEndpointMethodTypes["issues"]["listComments"]["parameters"],
     legacyText?: string,
   ) {
-    const comments = await this.bot.octokit.paginate(
+    const comments: RestEndpointMethodTypes["issues"]["listComments"]["response"]["data"] =
+      [];
+    for await (const response of this.bot.octokit.paginate.iterator(
       this.bot.octokit.issues.listComments,
-      parameters,
-    );
+      { per_page: 100, ...parameters },
+    )) {
+      comments.push(...response.data);
+    }
 
     return comments.filter((comment) => this.matches(comment, legacyText));
   }
