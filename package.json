@@ -10,7 +10,7 @@
   "engines": {
     "node": ">=22.11.0"
   },
-  "packageManager": "pnpm@12.18.0+sha512.9d7882d5dc82147ecfc4e062aa34834e0ad0296710a1837a1115ae012127d36b7109e321ac1598a1dd0a65597681b1e99917e12ed0d749eae91187943363beb3",
+  "packageManager": "pnpm@12.29.0+sha512.deae9ae2928a517c74b622f46829a861265c024d8a26f0900d551a894f026951b8c3a8bfa09cccda152d354adae29fdea33667f67ad6b19c079450a5239a2871",
   "scripts": {
     "start": "node --disable-proto=throw --disallow-code-generation-from-strings ./src/index.ts",
     "pretest": "tsc && eslint && prettier --check .",
@@ -33,7 +33,7 @@
     "@octokit/webhooks": "^14.2.0",
     "express": "^5.3.0",
     "lodash": "^4.18.1",
-    "ts-extras": "^2.0.0"
+    "ts-extras": "^3.0.0"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
@@ -42,11 +42,11 @@
     "@typescript/native": "npm:typescript@^7.0.2",
     "eslint": "^10.14.0",
     "eslint-config-prettier": "^10.1.8",
-    "eslint-config-xo": "^7.0.0",
+    "eslint-config-xo": "^9.0.0",
     "nock": "^15.0.6",
     "partial-mock": "^1.1.0",
     "prettier": "^3.9.10",
-    "type-fest": "^5.10.0",
+    "type-fest": "^6.0.3",
     "typescript": "npm:@typescript/typescript6@^6.0.2"
   }
 }

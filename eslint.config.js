@@ -17,7 +17,6 @@ export default defineConfig(
     },
     rules: {
       "@typescript-eslint/naming-convention": "off",
-      "@typescript-eslint/no-restricted-types": "off",
       "arrow-body-style": "error",
       "capitalized-comments": "off",
       curly: ["error", "multi-line", "consistent"],
@@ -32,8 +31,13 @@ export default defineConfig(
       "prefer-const": "error",
       "prefer-template": "error",
       strict: "error",
+      "unicorn/name-replacements": [
+        "error",
+        { replacements: { args: false, repo: false } },
+      ],
       "unicorn/no-asterisk-prefix-in-documentation-comments": "off",
       "unicorn/no-break-in-nested-loop": "off",
+      "unicorn/no-null": "off",
       "unicorn/no-process-exit": "off",
     },
   },
@@ -41,6 +45,12 @@ export default defineConfig(
     files: ["**/*.{,[cm]}ts"],
     rules: {
       "@typescript-eslint/no-unsafe-type-assertion": "error",
+    },
+  },
+  {
+    files: ["**/*.md"],
+    rules: {
+      "unicorn/filename-case": "off",
     },
   },
 );

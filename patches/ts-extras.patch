@@ -1,0 +1,15 @@
+diff --git a/distribution/object-assign.d.ts b/distribution/object-assign.d.ts
+index 5c2d2228b505c5d7139a2e299e068f0eb395d390..22e0458f9984a77df4a3a4012659118b032cbffa 100644
+--- a/distribution/object-assign.d.ts
++++ b/distribution/object-assign.d.ts
+@@ -11,7 +11,9 @@ type RuntimeObjectAssignSource<Source> = Exclude<Source, NoOpObjectAssignSource>
+ type SharedOptionalKeys<Target extends object, Source extends object> = {
+     [Key in Extract<keyof Source, keyof Target>]-?: IsLiteral<Key> extends false ? never : {} extends Pick<Target, Key> ? Key : {} extends Pick<Source, Key> ? Key : never;
+ }[Extract<keyof Source, keyof Target>];
+-type SharedRequiredKeys<Target extends object, Source extends object> = Exclude<Extract<keyof Source, keyof Target>, SharedOptionalKeys<Target, Source>>;
++type SharedRequiredKeys<Target extends object, Source extends object> = {
++    [Key in Extract<keyof Source, keyof Target>]-?: IsLiteral<Key> extends false ? Key : {} extends Pick<Target, Key> ? never : {} extends Pick<Source, Key> ? never : Key;
++}[Extract<keyof Source, keyof Target>];
+ type NamedValue<Value> = [Value] extends [never] ? unknown : Value;
+ type Uncollapsed<Type extends object> = {
+     [Key in keyof Type]: NamedValue<Type[Key]>;

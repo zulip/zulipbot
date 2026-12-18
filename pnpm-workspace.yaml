@@ -4,3 +4,4 @@ allowBuilds:
 patchedDependencies:
   bottleneck: patches/bottleneck.patch # https://github.com/octokit/plugin-retry.js/issues/660, https://github.com/octokit/plugin-throttling.js/issues/823
   partial-mock: patches/partial-mock.patch # https://github.com/theKashey/partial-mock/pull/1
+  ts-extras: patches/ts-extras.patch # https://github.com/sindresorhus/ts-extras/issues/80
