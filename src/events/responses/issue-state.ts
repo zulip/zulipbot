@@ -23,7 +23,7 @@ export const reopen = function (
   _bot: Bot,
   issue: EmitterWebhookEvent<"issues.reopened">["payload"]["issue"],
 ) {
-  if (recentlyClosed.has(issue.id)) recentlyClosed.delete(issue.id);
+  recentlyClosed.delete(issue.id);
 };
 
 async function clearClosed(
