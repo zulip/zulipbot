@@ -15,15 +15,15 @@ export const run = async function (
   | true
 > {
   const creator = payload.issue.user?.login;
-  const self = bot.cfg.issues.commands.label.self;
+  const self = bot.config.issues.commands.label.self;
   const isSelfLabel =
     typeof self === "object" ? !self.users.includes(commenter) : self;
   const isForbidden = isSelfLabel && creator !== commenter;
   const rawLabels = args.match(/".*?"/gv);
   if (isForbidden || rawLabels === null) return;
 
-  const repoName = payload.repository.name;
-  const repoOwner = payload.repository.owner.login;
+  const repositoryName = payload.repository.name;
+  const repositoryOwner = payload.repository.owner.login;
   const number = payload.issue.number;
   assertDefined(payload.issue.labels);
   const issueLabels = [...payload.issue.labels].map((label) => label.name);
@@ -35,8 +35,8 @@ export const run = async function (
   const rejected = labels.filter((label) => !issueLabels.includes(label));
 
   await bot.octokit.issues.setLabels({
-    owner: repoOwner,
-    repo: repoName,
+    owner: repositoryOwner,
+    repo: repositoryName,
     issue_number: number,
     labels: remainingLabels,
   });
@@ -58,8 +58,8 @@ export const run = async function (
   });
 
   return bot.octokit.issues.createComment({
-    owner: repoOwner,
-    repo: repoName,
+    owner: repositoryOwner,
+    repo: repositoryName,
     issue_number: number,
     body: error,
   });

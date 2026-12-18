@@ -11,28 +11,28 @@ export const run = async function (
   | true
   | undefined
 > {
-  const isClaimEnabled = bot.cfg.issues.commands.assign.claim.length > 0;
+  const isClaimEnabled = bot.config.issues.commands.assign.claim.length > 0;
 
   if (!isClaimEnabled || payload.action !== "added") return;
 
   assertPresent(payload.member);
   const member = payload.member.login;
-  const repoFullName = payload.repository.full_name;
-  const repoOwner = payload.repository.owner.login;
-  const repoName = payload.repository.name;
+  const repositoryFullName = payload.repository.full_name;
+  const repositoryOwner = payload.repository.owner.login;
+  const repositoryName = payload.repository.name;
 
-  const invite = bot.invites.get(`${member}@${repoFullName}`);
+  const invite = bot.invites.get(`${member}@${repositoryFullName}`);
 
   if (invite === undefined) return;
 
   const response = await bot.octokit.issues.addAssignees({
-    owner: repoOwner,
-    repo: repoName,
+    owner: repositoryOwner,
+    repo: repositoryName,
     issue_number: invite,
     assignees: [member],
   });
 
-  bot.invites.delete(`${member}@${repoFullName}`);
+  bot.invites.delete(`${member}@${repositoryFullName}`);
 
   if (
     response.data.assignees !== undefined &&
@@ -44,8 +44,8 @@ export const run = async function (
 
   const error = "**ERROR:** Issue claiming failed (no assignee was added).";
   return bot.octokit.issues.createComment({
-    owner: repoOwner,
-    repo: repoName,
+    owner: repositoryOwner,
+    repo: repositoryName,
     issue_number: invite,
     body: error,
   });

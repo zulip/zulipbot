@@ -64,7 +64,7 @@ void test("claim: Reject if assignee limit is reached", async () => {
 
 void test("claim: Check labels before the assignee limit", async () => {
   const commenter = "octokitten";
-  bot.cfg.auth.username = "zulipbot";
+  bot.config.auth.username = "zulipbot";
 
   const template = bot.templates.get("claimBlock");
   assertDefined(template);
@@ -99,7 +99,7 @@ const payload2: CommandPayload = partialMock({
 void test("claim: Throw error if collaborator check code isn't 404", async () => {
   const commenter = "octokitten";
   const error = "**ERROR:** Unexpected response from GitHub API.";
-  bot.cfg.issues.commands.assign.warn.labels = ["bug"];
+  bot.config.issues.commands.assign.warn.labels = ["bug"];
 
   const scope = nock("https://api.github.com")
     .get(`/repos/zulip/zulipbot/collaborators/${commenter}`)
@@ -117,11 +117,11 @@ void test("claim: Rejects creation of duplicate invite", async () => {
 
   const template = bot.templates.get("inviteError");
   assertDefined(template);
-  template.content = "{commenter} {repoName} {repoOwner}";
+  template.content = "{commenter} {repositoryName} {repositoryOwner}";
   bot.templates.set("inviteError", template);
 
   bot.invites.set("octokitten@zulip/zulipbot", 69);
-  bot.cfg.issues.commands.assign.warn.labels = ["bug"];
+  bot.config.issues.commands.assign.warn.labels = ["bug"];
 
   const scope = nock("https://api.github.com")
     .get(`/repos/zulip/zulipbot/collaborators/${commenter}`)
@@ -155,7 +155,7 @@ void test("claim: Reject claim on pull request", async () => {
 
   const template = bot.templates.get("claimPullRequest");
   assertDefined(template);
-  template.content = "{commenter} {repoName} {repoOwner}";
+  template.content = "{commenter} {repositoryName} {repositoryOwner}";
   bot.templates.set("claimPullRequest", template);
 
   const scope = nock("https://api.github.com")
@@ -172,8 +172,8 @@ void test("claim: Reject claim on pull request", async () => {
 void test("claim: Blocks claim if labels are missing", async () => {
   const commenter = "octokitten";
   bot.invites.delete("octokitten@zulip/zulipbot");
-  bot.cfg.auth.username = "zulipbot";
-  bot.cfg.issues.commands.assign.warn.labels = ["a", "b"];
+  bot.config.auth.username = "zulipbot";
+  bot.config.issues.commands.assign.warn.labels = ["a", "b"];
 
   const template = bot.templates.get("claimBlock");
   assertDefined(template);
@@ -229,7 +229,7 @@ void test("claim: Recognizes block warnings posted before the marker", async () 
 
 void test("claim: Warns if labels are present without force flag", async () => {
   const commenter = "octokitten";
-  bot.cfg.issues.commands.assign.warn = {
+  bot.config.issues.commands.assign.warn = {
     labels: ["bug"],
     presence: true,
     force: true,
@@ -256,7 +256,7 @@ void test("claim: Invite new contributor", async (t: TestContext) => {
 
   const template = bot.templates.get("contributorAddition");
   assertDefined(template);
-  template.content = "contrib {commenter} {repoName} {repoOwner}";
+  template.content = "contrib {commenter} {repositoryName} {repositoryOwner}";
   bot.templates.set("contributorAddition", template);
 
   const scope = nock("https://api.github.com")
@@ -280,7 +280,7 @@ void test("claim: Invite new contributor", async (t: TestContext) => {
 
 void test("claim: Throw error if permission is not specified", async () => {
   const commenter = "octocat";
-  bot.cfg.issues.commands.assign.newContributors.permission = null;
+  bot.config.issues.commands.assign.newContributors.permission = null;
 
   const error = "**ERROR:** `newContributors.permission` wasn't configured.";
 
@@ -297,7 +297,7 @@ void test("claim: Throw error if permission is not specified", async () => {
 
 void test("claim: Always assign if commenter has at least one commit", async () => {
   const commenter = "octocat";
-  bot.cfg.issues.commands.assign.warn.presence = false;
+  bot.config.issues.commands.assign.warn.presence = false;
 
   const scope = nock("https://api.github.com")
     .get(`/repos/zulip/zulipbot/collaborators/${commenter}`)
@@ -386,7 +386,7 @@ void test("claim: Reject claim limit validation failed", async () => {
 
 void test("claim: Reject claim limit validation failed (limit over 1)", async () => {
   const commenter = "octocat";
-  bot.cfg.issues.commands.assign.newContributors.restricted = 2;
+  bot.config.issues.commands.assign.newContributors.restricted = 2;
 
   const scope = nock("https://api.github.com")
     .get(`/repos/zulip/zulipbot/collaborators/${commenter}`)

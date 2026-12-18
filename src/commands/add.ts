@@ -12,34 +12,36 @@ export const run = async function (
   RestEndpointMethodTypes["issues"]["addLabels"]["response"] | undefined
 > {
   const creator = payload.issue.user?.login;
-  const self = bot.cfg.issues.commands.label.self;
+  const self = bot.config.issues.commands.label.self;
   const isSelfLabel =
     typeof self === "object" ? !self.users.includes(commenter) : self;
   const isForbidden = isSelfLabel && creator !== commenter;
   const rawLabels = args.match(/".*?"/gv);
   if (isForbidden || rawLabels === null) return;
 
-  const repoName = payload.repository.name;
-  const repoOwner = payload.repository.owner.login;
+  const repositoryName = payload.repository.name;
+  const repositoryOwner = payload.repository.owner.login;
   const number = payload.issue.number;
   assertDefined(payload.issue.labels);
   const issueLabels = new Set(payload.issue.labels.map((label) => label.name));
 
-  const repoLabelArray = await bot.octokit.paginate(
+  const repositoryLabelArray = await bot.octokit.paginate(
     bot.octokit.issues.listLabelsForRepo,
     {
-      owner: repoOwner,
-      repo: repoName,
+      owner: repositoryOwner,
+      repo: repositoryName,
     },
   );
 
-  const repoLabels = new Set(repoLabelArray.map((label) => label.name));
+  const repositoryLabels = new Set(
+    repositoryLabelArray.map((label) => label.name),
+  );
   const labels = rawLabels.map((string) => string.replaceAll('"', ""));
 
   const alreadyAdded = labels.filter((label) => issueLabels.has(label));
-  const rejected = labels.filter((label) => !repoLabels.has(label));
+  const rejected = labels.filter((label) => !repositoryLabels.has(label));
   const newLabels = labels.filter(
-    (label) => repoLabels.has(label) && !issueLabels.has(label),
+    (label) => repositoryLabels.has(label) && !issueLabels.has(label),
   );
 
   const type = payload.issue.pull_request ? "pull request" : "issue";
@@ -59,8 +61,8 @@ export const run = async function (
     });
 
     await bot.octokit.issues.createComment({
-      owner: repoOwner,
-      repo: repoName,
+      owner: repositoryOwner,
+      repo: repositoryName,
       issue_number: number,
       body: error,
     });
@@ -78,8 +80,8 @@ export const run = async function (
     });
 
     await bot.octokit.issues.createComment({
-      owner: repoOwner,
-      repo: repoName,
+      owner: repositoryOwner,
+      repo: repositoryName,
       issue_number: number,
       body: error,
     });
@@ -87,8 +89,8 @@ export const run = async function (
 
   if (newLabels.length > 0) {
     response = await bot.octokit.issues.addLabels({
-      owner: repoOwner,
-      repo: repoName,
+      owner: repositoryOwner,
+      repo: repositoryName,
       issue_number: number,
       labels: newLabels,
     });

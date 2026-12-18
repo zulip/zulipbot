@@ -9,7 +9,7 @@ function daysAgo(days: number) {
 }
 
 void test("activity: Handle multiple and missing issue references", async () => {
-  bot.cfg.activity.check.repositories = ["zulip/zulip"];
+  bot.config.activity.check.repositories = ["zulip/zulip"];
 
   const scope = nock("https://api.github.com")
     .get("/repos/zulip/zulip/pulls")
@@ -40,12 +40,12 @@ void test("activity: Handle multiple and missing issue references", async () => 
 });
 
 void test("activity: Continues past inactive issue with no assignees", async () => {
-  bot.cfg.activity.check.repositories = ["zulip/zulip"];
-  bot.cfg.activity.check.limit = 4;
-  bot.cfg.activity.check.reminder = 10;
-  bot.cfg.activity.issues.inProgress = "in progress";
-  bot.cfg.activity.inactive = "inactive";
-  bot.cfg.auth.username = "zulipbot";
+  bot.config.activity.check.repositories = ["zulip/zulip"];
+  bot.config.activity.check.limit = 4;
+  bot.config.activity.check.reminder = 10;
+  bot.config.activity.issues.inProgress = "in progress";
+  bot.config.activity.inactive = "inactive";
+  bot.config.auth.username = "zulipbot";
 
   const oldDate = new Date(Date.now() - 20 * 86_400_000).toISOString();
   const repository = {
@@ -89,12 +89,12 @@ void test("activity: Continues past inactive issue with no assignees", async () 
 });
 
 void test("activity: Unassign and say so when the warning went unanswered", async () => {
-  bot.cfg.activity.check.repositories = ["zulip/zulip"];
-  bot.cfg.activity.check.limit = 4;
-  bot.cfg.activity.check.reminder = 10;
-  bot.cfg.activity.issues.inProgress = "in progress";
-  bot.cfg.activity.inactive = "inactive";
-  bot.cfg.auth.username = "zulipbot";
+  bot.config.activity.check.repositories = ["zulip/zulip"];
+  bot.config.activity.check.limit = 4;
+  bot.config.activity.check.reminder = 10;
+  bot.config.activity.issues.inProgress = "in progress";
+  bot.config.activity.inactive = "inactive";
+  bot.config.auth.username = "zulipbot";
 
   const inactiveTemplate = bot.templates.get("inactiveWarning");
   assertDefined(inactiveTemplate);
@@ -144,17 +144,17 @@ void test("activity: Unassign and say so when the warning went unanswered", asyn
 });
 
 void test("activity: Skips issues whose PRs are under review", async () => {
-  bot.cfg.activity.check.repositories = ["zulip/zulip"];
-  bot.cfg.activity.check.limit = 4;
-  bot.cfg.activity.check.reminder = 10;
-  bot.cfg.activity.issues.inProgress = "in progress";
-  bot.cfg.activity.inactive = "inactive";
-  bot.cfg.activity.pulls.underReview.ignore = true;
-  bot.cfg.activity.pulls.underReview.labels = [
+  bot.config.activity.check.repositories = ["zulip/zulip"];
+  bot.config.activity.check.limit = 4;
+  bot.config.activity.check.reminder = 10;
+  bot.config.activity.issues.inProgress = "in progress";
+  bot.config.activity.inactive = "inactive";
+  bot.config.activity.pulls.underReview.ignore = true;
+  bot.config.activity.pulls.underReview.labels = [
     "maintainer review",
     "integration review",
   ];
-  bot.cfg.auth.username = "zulipbot";
+  bot.config.auth.username = "zulipbot";
 
   const inactiveTemplate = bot.templates.get("inactiveWarning");
   assertDefined(inactiveTemplate);
@@ -220,14 +220,14 @@ void test("activity: Skips issues whose PRs are under review", async () => {
 });
 
 void test("activity: Still warns if underReview.ignore is off", async () => {
-  bot.cfg.activity.check.repositories = ["zulip/zulip"];
-  bot.cfg.activity.check.limit = 4;
-  bot.cfg.activity.check.reminder = 10;
-  bot.cfg.activity.issues.inProgress = "in progress";
-  bot.cfg.activity.inactive = "inactive";
-  bot.cfg.activity.pulls.underReview.ignore = false;
-  bot.cfg.activity.pulls.underReview.labels = ["maintainer review"];
-  bot.cfg.auth.username = "zulipbot";
+  bot.config.activity.check.repositories = ["zulip/zulip"];
+  bot.config.activity.check.limit = 4;
+  bot.config.activity.check.reminder = 10;
+  bot.config.activity.issues.inProgress = "in progress";
+  bot.config.activity.inactive = "inactive";
+  bot.config.activity.pulls.underReview.ignore = false;
+  bot.config.activity.pulls.underReview.labels = ["maintainer review"];
+  bot.config.auth.username = "zulipbot";
 
   const inactiveTemplate = bot.templates.get("inactiveWarning");
   assertDefined(inactiveTemplate);
@@ -278,12 +278,12 @@ void test("activity: Still warns if underReview.ignore is off", async () => {
 });
 
 void test("activity: Keep the assignee who answered the warning", async (t: TestContext) => {
-  bot.cfg.activity.check.repositories = ["zulip/zulip"];
-  bot.cfg.activity.check.limit = 4;
-  bot.cfg.activity.check.reminder = 10;
-  bot.cfg.activity.issues.inProgress = "in progress";
-  bot.cfg.activity.inactive = "inactive";
-  bot.cfg.auth.username = "zulipbot";
+  bot.config.activity.check.repositories = ["zulip/zulip"];
+  bot.config.activity.check.limit = 4;
+  bot.config.activity.check.reminder = 10;
+  bot.config.activity.issues.inProgress = "in progress";
+  bot.config.activity.inactive = "inactive";
+  bot.config.auth.username = "zulipbot";
 
   const inactiveTemplate = bot.templates.get("inactiveWarning");
   assertDefined(inactiveTemplate);
@@ -334,12 +334,12 @@ void test("activity: Keep the assignee who answered the warning", async (t: Test
 });
 
 void test("activity: Warn again when the stale warning is the last comment", async () => {
-  bot.cfg.activity.check.repositories = ["zulip/zulip"];
-  bot.cfg.activity.check.limit = 4;
-  bot.cfg.activity.check.reminder = 10;
-  bot.cfg.activity.issues.inProgress = "in progress";
-  bot.cfg.activity.inactive = "inactive";
-  bot.cfg.auth.username = "zulipbot";
+  bot.config.activity.check.repositories = ["zulip/zulip"];
+  bot.config.activity.check.limit = 4;
+  bot.config.activity.check.reminder = 10;
+  bot.config.activity.issues.inProgress = "in progress";
+  bot.config.activity.inactive = "inactive";
+  bot.config.auth.username = "zulipbot";
 
   const inactiveTemplate = bot.templates.get("inactiveWarning");
   assertDefined(inactiveTemplate);
@@ -386,12 +386,12 @@ void test("activity: Warn again when the stale warning is the last comment", asy
 });
 
 void test("activity: Warn again rather than act on a stale warning", async () => {
-  bot.cfg.activity.check.repositories = ["zulip/zulip"];
-  bot.cfg.activity.check.limit = 4;
-  bot.cfg.activity.check.reminder = 10;
-  bot.cfg.activity.issues.inProgress = "in progress";
-  bot.cfg.activity.inactive = "inactive";
-  bot.cfg.auth.username = "zulipbot";
+  bot.config.activity.check.repositories = ["zulip/zulip"];
+  bot.config.activity.check.limit = 4;
+  bot.config.activity.check.reminder = 10;
+  bot.config.activity.issues.inProgress = "in progress";
+  bot.config.activity.inactive = "inactive";
+  bot.config.auth.username = "zulipbot";
 
   const inactiveTemplate = bot.templates.get("inactiveWarning");
   assertDefined(inactiveTemplate);
@@ -445,12 +445,12 @@ void test("activity: Warn again rather than act on a stale warning", async () =>
 });
 
 void test("activity: Keep the assignee when a linked pull request was updated after the warning", async (t: TestContext) => {
-  bot.cfg.activity.check.repositories = ["zulip/zulip"];
-  bot.cfg.activity.check.limit = 4;
-  bot.cfg.activity.check.reminder = 10;
-  bot.cfg.activity.issues.inProgress = "in progress";
-  bot.cfg.activity.inactive = "inactive";
-  bot.cfg.auth.username = "zulipbot";
+  bot.config.activity.check.repositories = ["zulip/zulip"];
+  bot.config.activity.check.limit = 4;
+  bot.config.activity.check.reminder = 10;
+  bot.config.activity.issues.inProgress = "in progress";
+  bot.config.activity.inactive = "inactive";
+  bot.config.auth.username = "zulipbot";
 
   const inactiveTemplate = bot.templates.get("inactiveWarning");
   assertDefined(inactiveTemplate);

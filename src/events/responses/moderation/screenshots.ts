@@ -31,7 +31,7 @@ function code(text: string) {
  * heuristic for changes to the user interface.
  */
 export const screenshots: Check = async (bot, context) => {
-  const { paths } = bot.cfg.pulls.moderation.screenshots;
+  const { paths } = bot.config.pulls.moderation.screenshots;
   const description = context.pull.body ?? "";
   if (
     paths.length === 0 ||

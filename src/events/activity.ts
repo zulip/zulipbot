@@ -5,19 +5,19 @@ import Search from "../structures/reference-search.ts";
 
 export const run = async function (bot: Bot) {
   const referenceList = new Map<string, number>();
-  const repos = bot.cfg.activity.check.repositories;
+  const repos = bot.config.activity.check.repositories;
 
   // Process each repository sequentially to limit memory usage
   for (const repo of repos) {
-    const [repoOwner, repoName] = repo.split("/", 2);
-    assertDefined(repoOwner);
-    assertDefined(repoName);
+    const [repositoryOwner, repositoryName] = repo.split("/", 2);
+    assertDefined(repositoryOwner);
+    assertDefined(repositoryName);
 
     for await (const response of bot.octokit.paginate.iterator(
       bot.octokit.pulls.list,
       {
-        owner: repoOwner,
-        repo: repoName,
+        owner: repositoryOwner,
+        repo: repositoryName,
       },
     )) {
       await scrapePulls(bot, response.data, referenceList);
@@ -34,17 +34,17 @@ async function scrapePulls(
   >,
   referenceList: Map<string, number>,
 ) {
-  const ims = (bot.cfg.activity.check.reminder ?? 0) * 86_400_000;
+  const ims = (bot.config.activity.check.reminder ?? 0) * 86_400_000;
 
   for (const pull of pulls) {
     let time = Date.parse(pull.updated_at);
     const number = pull.number;
-    const repoName = pull.base.repo.name;
-    const repoOwner = pull.base.repo.owner.login;
+    const repositoryName = pull.base.repo.name;
+    const repositoryOwner = pull.base.repo.owner.login;
 
     const response = await bot.octokit.issues.listLabelsOnIssue({
-      owner: repoOwner,
-      repo: repoName,
+      owner: repositoryOwner,
+      repo: repositoryName,
       issue_number: number,
     });
 
@@ -52,10 +52,12 @@ async function scrapePulls(
       response.data.map((label) => label.name),
     );
 
-    const isInactive = labels.has(bot.cfg.activity.inactive);
-    const isReviewed = labels.has(bot.cfg.activity.pulls.reviewed.label);
-    const isNeedsReview = labels.has(bot.cfg.activity.pulls.needsReview.label);
-    const { underReview } = bot.cfg.activity.pulls;
+    const isInactive = labels.has(bot.config.activity.inactive);
+    const isReviewed = labels.has(bot.config.activity.pulls.reviewed.label);
+    const isNeedsReview = labels.has(
+      bot.config.activity.pulls.needsReview.label,
+    );
+    const { underReview } = bot.config.activity.pulls;
     const isUnderReview = underReview.labels.some((label) => labels.has(label));
 
     if (!isInactive && isReviewed && time + ims <= Date.now()) {
@@ -70,10 +72,10 @@ async function scrapePulls(
 
     const references_ = [...commitReferences, ...bodyReferences];
     for (const reference of references_) {
-      const shouldIgnore = bot.cfg.activity.pulls.needsReview.ignore;
+      const shouldIgnore = bot.config.activity.pulls.needsReview.ignore;
       if (isNeedsReview && shouldIgnore) time = Date.now();
       if (isUnderReview && underReview.ignore) time = Date.now();
-      referenceList.set(`${repoName}/${reference}`, time);
+      referenceList.set(`${repositoryName}/${reference}`, time);
     }
   }
 }
@@ -83,28 +85,28 @@ async function checkInactivePull(
   pull: RestEndpointMethodTypes["pulls"]["list"]["response"]["data"][number],
 ) {
   const author = pull.user?.login;
-  const repoName = pull.base.repo.name;
-  const repoOwner = pull.base.repo.owner.login;
+  const repositoryName = pull.base.repo.name;
+  const repositoryOwner = pull.base.repo.owner.login;
   const number = pull.number;
 
   const template = bot.templates.get("updateWarning");
   assertDefined(template);
 
   const comment = template.format({
-    days: bot.cfg.activity.check.reminder,
+    days: bot.config.activity.check.reminder,
     author,
   });
 
   const comments = await template.getComments({
-    owner: repoOwner,
-    repo: repoName,
+    owner: repositoryOwner,
+    repo: repositoryName,
     issue_number: number,
   });
 
   if (comments.length === 0) {
     await bot.octokit.issues.createComment({
-      owner: repoOwner,
-      repo: repoName,
+      owner: repositoryOwner,
+      repo: repositoryName,
       issue_number: number,
       body: comment,
     });
@@ -129,37 +131,38 @@ function isWarningPending(
 }
 
 async function scrapeInactiveIssues(bot: Bot, references: Map<string, number>) {
-  const ms = (bot.cfg.activity.check.limit ?? 0) * 86_400_000;
-  const ims = (bot.cfg.activity.check.reminder ?? 0) * 86_400_000;
+  const ms = (bot.config.activity.check.limit ?? 0) * 86_400_000;
+  const ims = (bot.config.activity.check.reminder ?? 0) * 86_400_000;
   const cycle = ms + ims;
 
   for await (const response of bot.octokit.paginate.iterator(
     bot.octokit.issues.list,
     {
       filter: "all",
-      labels: bot.cfg.activity.issues.inProgress ?? undefined,
+      labels: bot.config.activity.issues.inProgress ?? undefined,
     },
   )) {
     for (const issue of response.data) {
       const hasInactiveLabel = issue.labels.some(
         (label) =>
           (typeof label === "string" ? label : label.name) ===
-          bot.cfg.activity.inactive,
+          bot.config.activity.inactive,
       );
       if (hasInactiveLabel) continue;
 
       let time = Date.parse(issue.updated_at);
       const number = issue.number;
       assertDefined(issue.repository);
-      const repoName = issue.repository.name;
-      const repoOwner = issue.repository.owner.login;
-      const issueTag = `${repoName}/${number}`;
-      const repoTag = issue.repository.full_name;
+      const repositoryName = issue.repository.name;
+      const repositoryOwner = issue.repository.owner.login;
+      const issueTag = `${repositoryName}/${number}`;
+      const repositoryTag = issue.repository.full_name;
 
       const reference = references.get(issueTag);
       if (reference !== undefined && time < reference) time = reference;
 
-      const isActive = bot.cfg.activity.check.repositories.includes(repoTag);
+      const isActive =
+        bot.config.activity.check.repositories.includes(repositoryTag);
 
       if (!isActive || time + ms >= Date.now()) continue;
 
@@ -170,8 +173,8 @@ async function scrapeInactiveIssues(bot: Bot, references: Map<string, number>) {
       ) {
         const comment = "**ERROR:** This active issue has no assignee.";
         await bot.octokit.issues.createComment({
-          owner: repoOwner,
-          repo: repoName,
+          owner: repositoryOwner,
+          repo: repositoryName,
           issue_number: number,
           body: comment,
         });
@@ -187,8 +190,8 @@ async function scrapeInactiveIssues(bot: Bot, references: Map<string, number>) {
       const comments = await bot.octokit.paginate(
         bot.octokit.issues.listComments,
         {
-          owner: repoOwner,
-          repo: repoName,
+          owner: repositoryOwner,
+          repo: repositoryName,
           issue_number: number,
         },
       );
@@ -200,8 +203,8 @@ async function scrapeInactiveIssues(bot: Bot, references: Map<string, number>) {
         isWarningPending(warning, comments, reference, cycle)
       ) {
         await bot.octokit.issues.removeAssignees({
-          owner: repoOwner,
-          repo: repoName,
+          owner: repositoryOwner,
+          repo: repositoryName,
           issue_number: number,
           assignees: logins,
         });
@@ -210,25 +213,25 @@ async function scrapeInactiveIssues(bot: Bot, references: Map<string, number>) {
         assertDefined(abandonTemplate);
 
         await bot.octokit.issues.createComment({
-          owner: repoOwner,
-          repo: repoName,
+          owner: repositoryOwner,
+          repo: repositoryName,
           issue_number: number,
           body: abandonTemplate.format({
             assignee: assigneeList,
             total: cycle / 86_400_000,
-            username: bot.cfg.auth.username,
+            username: bot.config.auth.username,
           }),
         });
       } else if (time + ims <= Date.now()) {
         await bot.octokit.issues.createComment({
-          owner: repoOwner,
-          repo: repoName,
+          owner: repositoryOwner,
+          repo: repositoryName,
           issue_number: number,
           body: template.format({
             assignee: assigneeList,
-            remind: bot.cfg.activity.check.reminder,
-            abandon: bot.cfg.activity.check.limit,
-            username: bot.cfg.auth.username,
+            remind: bot.config.activity.check.reminder,
+            abandon: bot.config.activity.check.limit,
+            username: bot.config.auth.username,
           }),
         });
       }

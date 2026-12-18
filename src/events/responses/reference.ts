@@ -13,8 +13,8 @@ export const run = async function (
 ) {
   const author = pull.user?.login;
   const number = pull.number;
-  const repoName = repo.name;
-  const repoOwner = repo.owner.login;
+  const repositoryName = repo.name;
+  const repositoryOwner = repo.owner.login;
 
   const references = new Search(bot, pull, repo);
   const bodyReferences = await references.getBody();
@@ -28,8 +28,8 @@ export const run = async function (
   assertDefined(template);
   const comments = await template.getComments({
     issue_number: number,
-    owner: repoOwner,
-    repo: repoName,
+    owner: repositoryOwner,
+    repo: repositoryName,
   });
 
   if (comments.length === 0 && missingReferences.length > 0) {
@@ -40,15 +40,15 @@ export const run = async function (
       issuePronoun: missingReferences.length > 1 ? "them" : "it",
     });
     await bot.octokit.issues.createComment({
-      owner: repoOwner,
-      repo: repoName,
+      owner: repositoryOwner,
+      repo: repositoryName,
       issue_number: number,
       body: comment,
     });
     return;
   }
 
-  if (!isOpened || bot.cfg.pulls.references.labels === false) return;
+  if (!isOpened || bot.config.pulls.references.labels === false) return;
 
   for (const issue of commitReferences) {
     await labelReference(bot, issue, number, repo);
@@ -61,46 +61,46 @@ async function labelReference(
   number: number,
   repo: EmitterWebhookEvent<"pull_request">["payload"]["repository"],
 ) {
-  const repoName = repo.name;
-  const repoOwner = repo.owner.login;
-  const labelCfg = bot.cfg.pulls.references.labels;
+  const repositoryName = repo.name;
+  const repositoryOwner = repo.owner.login;
+  const labelConfig = bot.config.pulls.references.labels;
 
   const response = await bot.octokit.issues.listLabelsOnIssue({
-    owner: repoOwner,
-    repo: repoName,
+    owner: repositoryOwner,
+    repo: repositoryName,
     issue_number: referencedIssue,
   });
 
   let labels = response.data.map((label) => label.name);
 
-  if (typeof labelCfg === "object") {
+  if (typeof labelConfig === "object") {
     if (
-      Number(labelCfg.include !== undefined) +
-        Number(labelCfg.exclude !== undefined) !==
+      Number(labelConfig.include !== undefined) +
+        Number(labelConfig.exclude !== undefined) !==
       1
     ) {
       const error = "**ERROR:** Invalid `references.labels` configuration.";
       await bot.octokit.issues.createComment({
-        owner: repoOwner,
-        repo: repoName,
+        owner: repositoryOwner,
+        repo: repositoryName,
         issue_number: number,
         body: error,
       });
       return;
     }
 
-    if (labelCfg.include !== undefined) {
-      labels = labels.filter((label) => labelCfg.include.includes(label));
+    if (labelConfig.include !== undefined) {
+      labels = labels.filter((label) => labelConfig.include.includes(label));
     }
 
-    if (labelCfg.exclude !== undefined) {
-      labels = labels.filter((label) => !labelCfg.exclude.includes(label));
+    if (labelConfig.exclude !== undefined) {
+      labels = labels.filter((label) => !labelConfig.exclude.includes(label));
     }
   }
 
   await bot.octokit.issues.addLabels({
-    owner: repoOwner,
-    repo: repoName,
+    owner: repositoryOwner,
+    repo: repositoryName,
     issue_number: number,
     labels,
   });

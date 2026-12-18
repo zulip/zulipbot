@@ -11,10 +11,10 @@ export const run = async function (
 ) {
   const action = payload.action;
   const repo = payload.repository;
-  const assignee = bot.cfg.activity.pulls.reviewed.assignee;
-  const shouldCheckReferences = bot.cfg.pulls.references.required;
-  const shouldAutoUpdate = bot.cfg.activity.pulls.autoUpdate;
-  const size = bot.cfg.pulls.status.size;
+  const assignee = bot.config.activity.pulls.reviewed.assignee;
+  const shouldCheckReferences = bot.config.pulls.references.required;
+  const shouldAutoUpdate = bot.config.activity.pulls.autoUpdate;
+  const size = bot.config.pulls.status.size;
 
   if (shouldAutoUpdate || size.labels) {
     await responses.pullState.addLabels(bot, payload);

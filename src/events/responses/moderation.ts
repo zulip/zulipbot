@@ -152,7 +152,7 @@ async function publish(
   assertDefined(passing);
   // getComments only finds the bot's own comments, so without the bot's
   // login it would miss the comment and post a second one.
-  assertDefined(bot.cfg.auth.username);
+  assertDefined(bot.config.auth.username);
 
   const [comment] = await report.getComments({
     owner: repo.owner.login,
@@ -216,7 +216,7 @@ const queues = new Map<string, Promise<void>>();
  * moderation comment.
  */
 export const run = async function (bot: Bot, payload: PullPayload) {
-  if (!bot.cfg.pulls.moderation.enabled || !shouldEvaluate(payload)) return;
+  if (!bot.config.pulls.moderation.enabled || !shouldEvaluate(payload)) return;
 
   const key = `${payload.repository.full_name}#${payload.pull_request.number}`;
   const previous = queues.get(key) ?? Promise.resolve();

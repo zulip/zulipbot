@@ -5,7 +5,7 @@ import type { Bot } from "../../bot.ts";
 import Search from "../../structures/reference-search.ts";
 
 export function isWip(bot: Bot, title: string) {
-  return bot.cfg.pulls.status.wip?.test(title) ?? false;
+  return bot.config.pulls.status.wip?.test(title) ?? false;
 }
 
 export const addLabels = async function (
@@ -14,21 +14,21 @@ export const addLabels = async function (
     "pull_request" | "pull_request_review"
   >["payload"],
 ) {
-  const repoName = payload.repository.name;
-  const repoOwner = payload.repository.owner.login;
+  const repositoryName = payload.repository.name;
+  const repositoryOwner = payload.repository.owner.login;
   const number = payload.pull_request.number;
   const action = payload.action;
 
   const response = await bot.octokit.issues.listLabelsOnIssue({
-    owner: repoOwner,
-    repo: repoName,
+    owner: repositoryOwner,
+    repo: repositoryName,
     issue_number: number,
   });
 
   let labels = response.data.map((label) => label.name);
   const oldLabels = labels;
-  const shouldAutoUpdate = bot.cfg.activity.pulls.autoUpdate;
-  const sizeLabels = bot.cfg.pulls.status.size.labels;
+  const shouldAutoUpdate = bot.config.activity.pulls.autoUpdate;
+  const sizeLabels = bot.config.pulls.status.size.labels;
 
   if (shouldAutoUpdate) {
     const author = payload.pull_request.user?.login;
@@ -42,8 +42,8 @@ export const addLabels = async function (
 
   if (!_.isEqual(oldLabels.toSorted(), labels.toSorted())) {
     await bot.octokit.issues.setLabels({
-      owner: repoOwner,
-      repo: repoName,
+      owner: repositoryOwner,
+      repo: repositoryName,
       issue_number: number,
       labels,
     });
@@ -59,9 +59,9 @@ function review(
   author: string | undefined,
   reviewer: string | null | undefined,
 ) {
-  const needsReviewLabel = bot.cfg.activity.pulls.needsReview.label;
+  const needsReviewLabel = bot.config.activity.pulls.needsReview.label;
   assertPresent(needsReviewLabel);
-  const reviewedLabel = bot.cfg.activity.pulls.reviewed.label;
+  const reviewedLabel = bot.config.activity.pulls.reviewed.label;
   assertPresent(reviewedLabel);
   const isNeedsReview = labels.includes(needsReviewLabel);
   const isReviewed = labels.includes(reviewedLabel);
@@ -107,14 +107,14 @@ export const assign = async function (
   bot: Bot,
   payload: EmitterWebhookEvent<"pull_request_review.submitted">["payload"],
 ) {
-  const repoName = payload.repository.name;
-  const repoOwner = payload.repository.owner.login;
+  const repositoryName = payload.repository.name;
+  const repositoryOwner = payload.repository.owner.login;
   const reviewer = payload.sender.login;
   const number = payload.pull_request.number;
 
   await bot.octokit.issues.addAssignees({
-    owner: repoOwner,
-    repo: repoName,
+    owner: repositoryOwner,
+    repo: repositoryName,
     issue_number: number,
     assignees: [reviewer],
   });
@@ -126,16 +126,16 @@ export const update = async function (
   repo: EmitterWebhookEvent<"pull_request">["payload"]["repository"],
 ) {
   const number = pull.number;
-  const repoName = repo.name;
-  const repoOwner = repo.owner.login;
+  const repositoryName = repo.name;
+  const repositoryOwner = repo.owner.login;
 
   const warnings = new Map<string, () => Promise<boolean>>([
     [
       "mergeConflictWarning",
       async () => {
         const pullInfo = await bot.octokit.pulls.get({
-          owner: repoOwner,
-          repo: repoName,
+          owner: repositoryOwner,
+          repo: repositoryName,
           pull_number: number,
         });
         return pullInfo.data.mergeable ?? false;
@@ -158,13 +158,13 @@ export const update = async function (
     const shouldDelete = await check();
     if (!shouldDelete) continue;
 
-    const { label } = bot.cfg.pulls.status.mergeConflicts;
+    const { label } = bot.config.pulls.status.mergeConflicts;
 
     if (label !== null) {
       try {
         await bot.octokit.issues.removeLabel({
-          owner: repoOwner,
-          repo: repoName,
+          owner: repositoryOwner,
+          repo: repositoryName,
           issue_number: number,
           name: label,
         });
@@ -176,16 +176,16 @@ export const update = async function (
 
     const comments = await template.getComments({
       issue_number: number,
-      owner: repoOwner,
-      repo: repoName,
+      owner: repositoryOwner,
+      repo: repositoryName,
     });
 
     if (comments.length === 0) continue;
 
     for (const comment of comments) {
       await bot.octokit.issues.deleteComment({
-        owner: repoOwner,
-        repo: repoName,
+        owner: repositoryOwner,
+        repo: repositoryName,
         comment_id: comment.id,
       });
     }

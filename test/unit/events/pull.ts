@@ -208,13 +208,13 @@ void test("pull: Copies labels from a referenced issue, except excluded ones", a
 });
 
 void test("pull: Copies no labels when copying is off", async () => {
-  const { labels } = bot.cfg.pulls.references;
-  bot.cfg.pulls.references.labels = false;
+  const { labels } = bot.config.pulls.references;
+  bot.config.pulls.references.labels = false;
   try {
     const scope = referencing(74);
     await pull.run(bot, fixing(74));
     scope.done();
   } finally {
-    bot.cfg.pulls.references.labels = labels;
+    bot.config.pulls.references.labels = labels;
   }
 });

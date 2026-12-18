@@ -14,11 +14,11 @@ const repo: EmitterWebhookEvent<"push">["payload"]["repository"] = partialMock({
 });
 
 void test("merge-conflict: Posts warning comment on mergeable=false PR", async () => {
-  bot.cfg.pulls.status.mergeConflicts.branch = "main";
-  bot.cfg.pulls.status.mergeConflicts.comment = true;
-  bot.cfg.pulls.status.mergeConflicts.label = null;
-  bot.cfg.activity.inactive = "inactive";
-  bot.cfg.auth.username = "zulipbot";
+  bot.config.pulls.status.mergeConflicts.branch = "main";
+  bot.config.pulls.status.mergeConflicts.comment = true;
+  bot.config.pulls.status.mergeConflicts.label = null;
+  bot.config.activity.inactive = "inactive";
+  bot.config.auth.username = "zulipbot";
 
   const template = bot.templates.get("mergeConflictWarning");
   assertDefined(template);
@@ -47,10 +47,10 @@ void test("merge-conflict: Posts warning comment on mergeable=false PR", async (
 });
 
 void test("merge-conflict: Skips warning when inactive label is present", async () => {
-  bot.cfg.pulls.status.mergeConflicts.branch = "main";
-  bot.cfg.pulls.status.mergeConflicts.comment = true;
-  bot.cfg.pulls.status.mergeConflicts.label = null;
-  bot.cfg.activity.inactive = "inactive";
+  bot.config.pulls.status.mergeConflicts.branch = "main";
+  bot.config.pulls.status.mergeConflicts.comment = true;
+  bot.config.pulls.status.mergeConflicts.label = null;
+  bot.config.activity.inactive = "inactive";
 
   const scope = nock("https://api.github.com")
     .get("/repos/zulip/zulipbot/pulls")
@@ -70,11 +70,11 @@ void test("merge-conflict: Skips warning when inactive label is present", async 
 });
 
 void test("merge-conflict: Skips warning when one was already posted", async () => {
-  bot.cfg.pulls.status.mergeConflicts.branch = "main";
-  bot.cfg.pulls.status.mergeConflicts.comment = true;
-  bot.cfg.pulls.status.mergeConflicts.label = null;
-  bot.cfg.activity.inactive = "inactive";
-  bot.cfg.auth.username = "zulipbot";
+  bot.config.pulls.status.mergeConflicts.branch = "main";
+  bot.config.pulls.status.mergeConflicts.comment = true;
+  bot.config.pulls.status.mergeConflicts.label = null;
+  bot.config.activity.inactive = "inactive";
+  bot.config.auth.username = "zulipbot";
 
   const scope = nock("https://api.github.com")
     .get("/repos/zulip/zulipbot/pulls")
@@ -101,10 +101,10 @@ void test("merge-conflict: Skips warning when one was already posted", async () 
 });
 
 void test("merge-conflict: Adds conflict label when missing", async () => {
-  bot.cfg.pulls.status.mergeConflicts.branch = "main";
-  bot.cfg.pulls.status.mergeConflicts.comment = false;
-  bot.cfg.pulls.status.mergeConflicts.label = "has conflicts";
-  bot.cfg.activity.inactive = "inactive";
+  bot.config.pulls.status.mergeConflicts.branch = "main";
+  bot.config.pulls.status.mergeConflicts.comment = false;
+  bot.config.pulls.status.mergeConflicts.label = "has conflicts";
+  bot.config.activity.inactive = "inactive";
 
   const scope = nock("https://api.github.com")
     .get("/repos/zulip/zulipbot/pulls")
@@ -128,10 +128,10 @@ void test("merge-conflict: Adds conflict label when missing", async () => {
 });
 
 void test("merge-conflict: Doesn't re-add conflict label already present", async () => {
-  bot.cfg.pulls.status.mergeConflicts.branch = "main";
-  bot.cfg.pulls.status.mergeConflicts.comment = false;
-  bot.cfg.pulls.status.mergeConflicts.label = "has conflicts";
-  bot.cfg.activity.inactive = "inactive";
+  bot.config.pulls.status.mergeConflicts.branch = "main";
+  bot.config.pulls.status.mergeConflicts.comment = false;
+  bot.config.pulls.status.mergeConflicts.label = "has conflicts";
+  bot.config.activity.inactive = "inactive";
 
   const scope = nock("https://api.github.com")
     .get("/repos/zulip/zulipbot/pulls")

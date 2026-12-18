@@ -23,7 +23,7 @@ const payload: CommandPayload = partialMock({
   },
 });
 
-const repoLabels = [{ name: "test" }, { name: "test2" }, { name: "bug" }];
+const repositoryLabels = [{ name: "test" }, { name: "test2" }, { name: "bug" }];
 
 const template = bot.templates.get("labelError");
 assertDefined(template);
@@ -31,7 +31,7 @@ template.content = "{labels} {labelList} {exist} {beState} {action} {type}.";
 bot.templates.set("labelError", template);
 
 void test("add: Reject if self-labelling enabled with different commenter", async (t: TestContext) => {
-  bot.cfg.issues.commands.label.self = true;
+  bot.config.issues.commands.label.self = true;
   const commenter = "octokitten";
   const args = '"bug"';
 
@@ -41,7 +41,7 @@ void test("add: Reject if self-labelling enabled with different commenter", asyn
 });
 
 void test("add: Reject if self-labelling users excludes commenter", async (t: TestContext) => {
-  bot.cfg.issues.commands.label.self = {
+  bot.config.issues.commands.label.self = {
     users: ["octocat"],
   };
   const commenter = "octokitten";
@@ -62,13 +62,13 @@ void test("add: Reject if invalid arguments were provided", async (t: TestContex
 });
 
 void test("add: Add appropriate labels", async () => {
-  bot.cfg.issues.commands.label.self = false;
+  bot.config.issues.commands.label.self = false;
   const commenter = "octocat";
   const args = '"bug"';
 
   const scope = nock("https://api.github.com")
     .get("/repos/zulip/zulipbot/labels")
-    .reply(200, repoLabels)
+    .reply(200, repositoryLabels)
     .post("/repos/zulip/zulipbot/issues/69/labels", { labels: ["bug"] })
     .reply(200);
 
@@ -94,7 +94,7 @@ void test("add: Add appropriate label and reject label not in repository", async
 
   const scope = nock("https://api.github.com")
     .get("/repos/zulip/zulipbot/labels")
-    .reply(200, repoLabels)
+    .reply(200, repositoryLabels)
     .post("/repos/zulip/zulipbot/issues/69/labels", { labels: ["bug"] })
     .reply(200)
     .post("/repos/zulip/zulipbot/issues/69/comments", { body: error })
@@ -112,7 +112,7 @@ void test("add: Add appropriate labels and reject labels not in repository", asy
 
   const scope = nock("https://api.github.com")
     .get("/repos/zulip/zulipbot/labels")
-    .reply(200, repoLabels)
+    .reply(200, repositoryLabels)
     .post("/repos/zulip/zulipbot/issues/69/labels", { labels: ["bug"] })
     .reply(200)
     .post("/repos/zulip/zulipbot/issues/69/comments", { body: error })
@@ -130,7 +130,7 @@ void test("add: Add appropriate labels and reject already added label", async ()
 
   const scope = nock("https://api.github.com")
     .get("/repos/zulip/zulipbot/labels")
-    .reply(200, repoLabels)
+    .reply(200, repositoryLabels)
     .post("/repos/zulip/zulipbot/issues/69/labels", { labels: ["bug"] })
     .reply(200)
     .post("/repos/zulip/zulipbot/issues/69/comments", { body: error })
@@ -148,7 +148,7 @@ void test("add: Add appropriate labels and reject already added labels", async (
 
   const scope = nock("https://api.github.com")
     .get("/repos/zulip/zulipbot/labels")
-    .reply(200, repoLabels)
+    .reply(200, repositoryLabels)
     .post("/repos/zulip/zulipbot/issues/69/comments", { body: error })
     .reply(200);
 

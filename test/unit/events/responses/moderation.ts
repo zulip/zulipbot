@@ -237,8 +237,8 @@ void test("moderation: Context accepts a file list shorter than the PR's count",
 });
 
 void test("moderation: Context rejects a file list at GitHub's limit", async (t: TestContext) => {
-  const files = Array.from({ length: 100 }, (_, i) => ({
-    filename: `f${i}`,
+  const files = Array.from({ length: 100 }, (_, index) => ({
+    filename: `f${index}`,
   }));
   let scope = nock("https://api.github.com");
   for (let page = 1; page <= 30; page += 1) {
@@ -306,12 +306,12 @@ const passing = `@octocat, thanks for addressing the feedback in this comment! E
 const posted = (body: string) => [{ id: 7, user: { login: "zulipbot" }, body }];
 
 void test("moderation: Does nothing when disabled", async () => {
-  bot.cfg.pulls.moderation.enabled = false;
+  bot.config.pulls.moderation.enabled = false;
   await moderation.run(bot, opened());
 });
 
 void test("moderation: Does not evaluate ineligible PRs", async () => {
-  bot.cfg.pulls.moderation.enabled = true;
+  bot.config.pulls.moderation.enabled = true;
   const fetched = latest();
   const scope = authorCommits([{ sha: "abc" }]);
   await withChecks([fakeCheck("Unreachable.")], async () =>
@@ -322,7 +322,7 @@ void test("moderation: Does not evaluate ineligible PRs", async () => {
 });
 
 void test("moderation: Judges the latest version of the PR", async () => {
-  bot.cfg.pulls.moderation.enabled = true;
+  bot.config.pulls.moderation.enabled = true;
   const fetched = latest({ draft: true });
   await withChecks([fakeCheck("Unreachable.")], async () =>
     moderation.run(bot, opened()),
@@ -331,7 +331,7 @@ void test("moderation: Judges the latest version of the PR", async () => {
 });
 
 void test("moderation: Skips a PR that closed after the event", async () => {
-  bot.cfg.pulls.moderation.enabled = true;
+  bot.config.pulls.moderation.enabled = true;
   const fetched = latest({ state: "closed" });
   await withChecks([fakeCheck("Unreachable.")], async () =>
     moderation.run(bot, opened()),
@@ -340,8 +340,8 @@ void test("moderation: Skips a PR that closed after the event", async () => {
 });
 
 void test("moderation: Posts one comment with every finding in check order", async (t: TestContext) => {
-  bot.cfg.pulls.moderation.enabled = true;
-  bot.cfg.auth.username = "zulipbot";
+  bot.config.pulls.moderation.enabled = true;
+  bot.config.auth.username = "zulipbot";
   const fetched = latest();
   const contexts: moderation.Context[] = [];
   const recording =
@@ -369,8 +369,8 @@ void test("moderation: Posts one comment with every finding in check order", asy
 });
 
 void test("moderation: Edits the comment when the findings change", async () => {
-  bot.cfg.pulls.moderation.enabled = true;
-  bot.cfg.auth.username = "zulipbot";
+  bot.config.pulls.moderation.enabled = true;
+  bot.config.auth.username = "zulipbot";
   const fetched = latest();
   const scope = authorCommits([])
     .get(comments)
@@ -387,8 +387,8 @@ void test("moderation: Edits the comment when the findings change", async () => 
 });
 
 void test("moderation: Leaves the comment alone when nothing changed", async () => {
-  bot.cfg.pulls.moderation.enabled = true;
-  bot.cfg.auth.username = "zulipbot";
+  bot.config.pulls.moderation.enabled = true;
+  bot.config.auth.username = "zulipbot";
   const fetched = latest();
   const scope = authorCommits([])
     .get(comments)
@@ -401,8 +401,8 @@ void test("moderation: Leaves the comment alone when nothing changed", async () 
 });
 
 void test("moderation: Edits the comment to passing once everything is fixed", async () => {
-  bot.cfg.pulls.moderation.enabled = true;
-  bot.cfg.auth.username = "zulipbot";
+  bot.config.pulls.moderation.enabled = true;
+  bot.config.auth.username = "zulipbot";
   const fetched = latest();
   const scope = authorCommits([])
     .get(comments)
@@ -415,8 +415,8 @@ void test("moderation: Edits the comment to passing once everything is fixed", a
 });
 
 void test("moderation: Posts nothing for a PR that never had findings", async () => {
-  bot.cfg.pulls.moderation.enabled = true;
-  bot.cfg.auth.username = "zulipbot";
+  bot.config.pulls.moderation.enabled = true;
+  bot.config.auth.username = "zulipbot";
   const fetched = latest();
   const scope = authorCommits([]).get(comments).reply(200, []);
   await withChecks([fakeCheck()], async () => moderation.run(bot, opened()));
@@ -425,8 +425,8 @@ void test("moderation: Posts nothing for a PR that never had findings", async ()
 });
 
 void test("moderation: Events arriving together post one comment", async (t: TestContext) => {
-  bot.cfg.pulls.moderation.enabled = true;
-  bot.cfg.auth.username = "zulipbot";
+  bot.config.pulls.moderation.enabled = true;
+  bot.config.auth.username = "zulipbot";
   // The comments list reflects what was posted so far, so two events
   // that both read it before either posts would both post.
   const bodies: string[] = [];

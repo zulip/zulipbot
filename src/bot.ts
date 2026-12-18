@@ -18,7 +18,7 @@ const MyOctokit = Octokit.plugin(retry, throttling);
 
 export class Bot {
   octokit: Octokit & RetryPlugin;
-  cfg: Writable<typeof defaults>;
+  config: Writable<typeof defaults>;
   commands: Map<
     string,
     {
@@ -36,9 +36,9 @@ export class Bot {
   templates: Map<string, Template>;
 
   constructor() {
-    const cfg: Writable<typeof defaults> = _.merge({}, defaults, custom);
+    const config: Writable<typeof defaults> = _.merge({}, defaults, custom);
     this.octokit = new MyOctokit({
-      auth: cfg.auth.oAuthToken,
+      auth: config.auth.oAuthToken,
       retry: {
         enabled: process.env["NODE_ENV"] !== "test",
         retries: 1,
@@ -69,14 +69,14 @@ export class Bot {
         },
       },
     });
-    this.cfg = cfg;
+    this.config = config;
 
     this.commands = new Map();
     this.invites = new Map();
     this.templates = new Map();
 
     for (const data of commands) {
-      const aliases = data.aliasPath(this.cfg.issues.commands);
+      const aliases = data.aliasPath(this.config.issues.commands);
       for (const alias of aliases) {
         this.commands.set(alias, data);
       }

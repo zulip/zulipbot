@@ -4,7 +4,7 @@ To get started:
 
 1. Work through all the "Prior to picking up your first issue" sections of the [Zulip contributor guide](https://zulip.readthedocs.io/en/latest/contributing/index.html).
 2. Post a comment here describing your plan for how to approach this issue. Before you claim an issue, you should be confident that you will be able to tackle it effectively.
-3. Accept the invite to collaborate on this repository at https://github.com/{repoOwner}/{repoName}/invitations. To avoid filling your inbox, we recommend [unwatching this repository](https://help.github.com/articles/unwatching-repositories/).
+3. Accept the invite to collaborate on this repository at https://github.com/{repositoryOwner}/{repositoryName}/invitations. To avoid filling your inbox, we recommend [unwatching this repository](https://help.github.com/articles/unwatching-repositories/).
 
 The issue will be assigned to you when all three steps have been completed. If you get stuck, you can always `@zulipbot abandon` this issue, and pick a different one.
 

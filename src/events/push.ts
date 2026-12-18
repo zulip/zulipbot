@@ -7,7 +7,7 @@ export const run = function (
   payload: EmitterWebhookEvent<"push">["payload"],
 ) {
   const repo = payload.repository;
-  const { branch, label, comment } = bot.cfg.pulls.status.mergeConflicts;
+  const { branch, label, comment } = bot.config.pulls.status.mergeConflicts;
   const isMainPush = payload.ref === `refs/heads/${branch}`;
 
   if (!isMainPush || (label === null && !comment)) return;
@@ -16,6 +16,6 @@ export const run = function (
     () => {
       void responses.mergeConflict.run(bot, repo);
     },
-    bot.cfg.eventsDelay * 60 * 1000,
+    bot.config.eventsDelay * 60 * 1000,
   );
 };

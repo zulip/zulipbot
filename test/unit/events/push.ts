@@ -29,16 +29,16 @@ const mainPayload: EmitterWebhookEvent<"push">["payload"] = partialMock({
 });
 
 void test("push: Ignore if there was no merge conflict configuration", (t: TestContext) => {
-  bot.cfg.pulls.status.mergeConflicts.comment = false;
-  bot.cfg.pulls.status.mergeConflicts.label = null;
+  bot.config.pulls.status.mergeConflicts.comment = false;
+  bot.config.pulls.status.mergeConflicts.label = null;
   const response = push.run(bot, mainPayload);
 
   t.assert.strictEqual(response, undefined);
 });
 
 void test("push: Trigger events if main branch was pushed", async (t: TestContext) => {
-  bot.cfg.eventsDelay = 0;
-  bot.cfg.pulls.status.mergeConflicts.comment = true;
+  bot.config.eventsDelay = 0;
+  bot.config.pulls.status.mergeConflicts.comment = true;
   const scope = nock("https://api.github.com")
     .get("/repos/zulip/zulipbot/pulls")
     .reply(200, []);

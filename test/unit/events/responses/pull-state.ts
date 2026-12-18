@@ -23,11 +23,11 @@ void test("pull-state: Words that contain wip are not WIP", (t: TestContext) => 
 });
 
 void test("pull-state: Nothing is WIP without a configured pattern", (t: TestContext) => {
-  const { wip } = bot.cfg.pulls.status;
-  bot.cfg.pulls.status.wip = null;
+  const { wip } = bot.config.pulls.status;
+  bot.config.pulls.status.wip = null;
   try {
     t.assert.strictEqual(isWip(bot, "WIP: compose: Fix the typo."), false);
   } finally {
-    bot.cfg.pulls.status.wip = wip;
+    bot.config.pulls.status.wip = wip;
   }
 });

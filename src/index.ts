@@ -17,13 +17,13 @@ app.get("/", (_request, response) => {
   response.redirect("https://github.com/zulip/zulipbot");
 });
 
-assertDefined(bot.cfg.auth.webhookSecret);
-const webhooks = new Webhooks({ secret: bot.cfg.auth.webhookSecret });
+assertDefined(bot.config.auth.webhookSecret);
+const webhooks = new Webhooks({ secret: bot.config.auth.webhookSecret });
 webhooks.onAny(async (event) => {
   if (
     !("repository" in event.payload) ||
     event.payload.repository === null ||
-    !bot.cfg.activity.check.repositories.includes(
+    !bot.config.activity.check.repositories.includes(
       event.payload.repository.full_name,
     )
   ) {
@@ -66,14 +66,14 @@ process.on("unhandledRejection", (error) => {
   );
 });
 
-if (bot.cfg.activity.check.interval !== null) {
+if (bot.config.activity.check.interval !== null) {
   setInterval(() => {
     void events.activity.run(bot);
-  }, bot.cfg.activity.check.interval * 3_600_000);
+  }, bot.config.activity.check.interval * 3_600_000);
 }
 
 for (const key of ["oAuthToken", "webhookSecret"] as const) {
-  const value = bot.cfg.auth[key];
+  const value = bot.config.auth[key];
 
   if (typeof value === "string") {
     console.log(`Using environment variable value for \`${key}\`...`);
@@ -96,7 +96,7 @@ for (const key of ["oAuthToken", "webhookSecret"] as const) {
       throw new TypeError(`Expected string for \`${key}\``);
     }
 
-    bot.cfg.auth[key] = secret;
+    bot.config.auth[key] = secret;
   } catch {
     console.log(`\`${key}\` value was not set. Please fix your configuration.`);
     process.exit(1);
@@ -104,4 +104,4 @@ for (const key of ["oAuthToken", "webhookSecret"] as const) {
 }
 
 const response = await bot.octokit.users.getAuthenticated();
-bot.cfg.auth.username = response.data.login;
+bot.config.auth.username = response.data.login;

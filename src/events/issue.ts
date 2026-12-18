@@ -15,7 +15,7 @@ export const run = async function (
   if (
     "assignee" in payload &&
     payload.assignee &&
-    bot.cfg.activity.issues.inProgress !== undefined
+    bot.config.activity.issues.inProgress !== undefined
   ) {
     await responses.issueState.progress(bot, payload);
   }
@@ -23,7 +23,7 @@ export const run = async function (
   if (action === "labeled" || action === "unlabeled") {
     assertDefined(payload.label);
     await responses.areaLabel.run(bot, payload.issue, repo, payload.label);
-  } else if (action === "closed" && bot.cfg.activity.issues.clearClosed) {
+  } else if (action === "closed" && bot.config.activity.issues.clearClosed) {
     responses.issueState.close(bot, payload.issue, repo);
   } else if (action === "reopened") {
     responses.issueState.reopen(bot, payload.issue);
@@ -37,7 +37,7 @@ async function parse(bot: Bot, payload: CommandPayload) {
   assertPresent(data.user);
   const commenter = data.user.login;
   const body = data.body;
-  const username = bot.cfg.auth.username;
+  const username = bot.config.auth.username;
 
   if (commenter === username || body === null) return;
 

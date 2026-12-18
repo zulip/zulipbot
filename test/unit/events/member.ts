@@ -30,14 +30,14 @@ const payload2: EmitterWebhookEvent<"member">["payload"] = partialMock({
 });
 
 void test("member: Ignore if there aren't any claim command aliases", async (t: TestContext) => {
-  bot.cfg.issues.commands.assign.claim = [];
+  bot.config.issues.commands.assign.claim = [];
   const response = await member.run(bot, payload2);
 
   t.assert.strictEqual(response, undefined);
 });
 
 void test("member: Ignore if there aren't any recorded invites", async (t: TestContext) => {
-  bot.cfg.issues.commands.assign.claim = ["claim"];
+  bot.config.issues.commands.assign.claim = ["claim"];
   const response = await member.run(bot, payload2);
 
   t.assert.strictEqual(response, undefined);

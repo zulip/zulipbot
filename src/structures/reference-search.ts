@@ -32,11 +32,11 @@ class ReferenceSearch {
   /**
    * The name of the repository of the pull request this search applies to
    */
-  repoName: string;
+  repositoryName: string;
   /**
    * The owner of the repository of the pull request this search applies to
    */
-  repoOwner: string;
+  repositoryOwner: string;
 
   constructor(
     bot: Bot,
@@ -50,8 +50,8 @@ class ReferenceSearch {
     this.bot = bot;
     this.number = pull.number;
     this.body = pull.body ?? "";
-    this.repoName = repo.name;
-    this.repoOwner = repo.owner.login;
+    this.repositoryName = repo.name;
+    this.repositoryOwner = repo.owner.login;
   }
 
   /**
@@ -83,8 +83,8 @@ class ReferenceSearch {
       let issue;
       try {
         issue = await this.bot.octokit.issues.get({
-          owner: this.repoOwner,
-          repo: this.repoName,
+          owner: this.repositoryOwner,
+          repo: this.repositoryName,
           issue_number: number,
         });
       } catch (error) {
@@ -110,8 +110,8 @@ class ReferenceSearch {
 
   async getCommits() {
     const commits = await this.bot.octokit.pulls.listCommits({
-      owner: this.repoOwner,
-      repo: this.repoName,
+      owner: this.repositoryOwner,
+      repo: this.repositoryName,
       pull_number: this.number,
     });
 

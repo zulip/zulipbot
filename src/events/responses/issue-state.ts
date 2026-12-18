@@ -15,7 +15,7 @@ export const close = function (
     () => {
       void clearClosed(bot, issue, repo);
     },
-    bot.cfg.eventsDelay * 60 * 1000,
+    bot.config.eventsDelay * 60 * 1000,
   );
 };
 
@@ -31,8 +31,8 @@ async function clearClosed(
   issue: EmitterWebhookEvent<"issues.closed">["payload"]["issue"],
   repo: EmitterWebhookEvent<"issues">["payload"]["repository"],
 ) {
-  const repoOwner = repo.owner.login;
-  const repoName = repo.name;
+  const repositoryOwner = repo.owner.login;
+  const repositoryName = repo.name;
 
   const assignees = issue.assignees
     .filter((a) => a !== null)
@@ -43,8 +43,8 @@ async function clearClosed(
   }
 
   await bot.octokit.issues.removeAssignees({
-    owner: repoOwner,
-    repo: repoName,
+    owner: repositoryOwner,
+    repo: repositoryName,
     issue_number: issue.number,
     assignees,
   });
@@ -61,9 +61,9 @@ export const progress = async function (
   assertPresent(payload.assignee);
   const action = payload.action;
   const number = payload.issue.number;
-  const repoOwner = payload.repository.owner.login;
-  const repoName = payload.repository.name;
-  const label = bot.cfg.activity.issues.inProgress;
+  const repositoryOwner = payload.repository.owner.login;
+  const repositoryName = payload.repository.name;
+  const label = bot.config.activity.issues.inProgress;
   assertDefined(label);
   assertDefined(payload.issue.labels);
   const isLabeled = payload.issue.labels.some((l) => l.name === label);
@@ -75,15 +75,15 @@ export const progress = async function (
 
   if (action === "assigned" && !isLabeled) {
     await bot.octokit.issues.addLabels({
-      owner: repoOwner,
-      repo: repoName,
+      owner: repositoryOwner,
+      repo: repositoryName,
       issue_number: number,
       labels: [label],
     });
   } else if (action === "unassigned" && !isAssigned && isLabeled) {
     await bot.octokit.issues.removeLabel({
-      owner: repoOwner,
-      repo: repoName,
+      owner: repositoryOwner,
+      repo: repositoryName,
       issue_number: number,
       name: label,
     });

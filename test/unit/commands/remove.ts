@@ -29,7 +29,7 @@ template.content = "{labels} {labelList} {exist} {beState} {action} {type}.";
 bot.templates.set("labelError", template);
 
 void test("remove: Reject if self-labelling enabled with different commenter", async (t: TestContext) => {
-  bot.cfg.issues.commands.label.self = true;
+  bot.config.issues.commands.label.self = true;
   const commenter = "octokitten";
   const args = '"bug"';
 
@@ -39,7 +39,7 @@ void test("remove: Reject if self-labelling enabled with different commenter", a
 });
 
 void test("remove: Reject if self-labelling users excludes commenter", async (t: TestContext) => {
-  bot.cfg.issues.commands.label.self = {
+  bot.config.issues.commands.label.self = {
     users: ["octocat"],
   };
   const commenter = "octokitten";
@@ -60,7 +60,7 @@ void test("remove: Reject if invalid arguments were provided", async (t: TestCon
 });
 
 void test("remove: Remove appropriate labels", async () => {
-  bot.cfg.issues.commands.label.self = false;
+  bot.config.issues.commands.label.self = false;
   const commenter = "octocat";
   const args = '"bug"';
 

@@ -11,7 +11,7 @@ export type CommandPayload = EmitterWebhookEvent<
   action: "opened" | "created";
 };
 
-export type CommandAliases = Bot["cfg"]["issues"]["commands"];
+export type CommandAliases = Bot["config"]["issues"]["commands"];
 
 const commands = [abandon, add, claim, remove];
 export default commands;

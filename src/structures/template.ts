@@ -38,7 +38,7 @@ class Template {
       (legacyText !== undefined && comment.body?.includes(legacyText) === true);
     const isFromBot =
       comment.user !== null &&
-      comment.user.login === this.bot.cfg.auth.username;
+      comment.user.login === this.bot.config.auth.username;
 
     return isTemplateComment && isFromBot;
   }

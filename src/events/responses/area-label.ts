@@ -21,13 +21,13 @@ export const run = async function (
 ) {
   const areaLabel = label.name;
   const number = issue.number;
-  const repoName = repo.name;
-  const repoOwner = repo.owner.login;
+  const repositoryName = repo.name;
+  const repositoryOwner = repo.owner.login;
   assertDefined(issue.labels);
   const issueLabels = issue.labels.map((l) =>
     typeof l === "string" ? l : l.name,
   );
-  const areaLabels = bot.cfg.issues.area.labels;
+  const areaLabels = bot.config.issues.area.labels;
 
   if (areaLabels && !areaLabels.has(areaLabel)) return;
 
@@ -39,7 +39,7 @@ export const run = async function (
   // Create unique array of teams (labels can point to same team)
   const uniqueTeams = [...new Set(labelTeams)].toSorted();
 
-  const areaTeams = `@${repoOwner}/${uniqueTeams.join(`, @${repoOwner}/`)}`;
+  const areaTeams = `@${repositoryOwner}/${uniqueTeams.join(`, @${repositoryOwner}/`)}`;
   const references = issueAreaLabels.join('", "');
 
   const payload = issue.pull_request ? "pull request" : "issue";
@@ -55,33 +55,33 @@ export const run = async function (
   });
 
   const comments = await template.getComments({
-    owner: repoOwner,
-    repo: repoName,
+    owner: repositoryOwner,
+    repo: repositoryName,
     issue_number: number,
   });
 
-  const tag = `${repoOwner}/${repoName}#${number}`;
+  const tag = `${repositoryOwner}/${repositoryName}#${number}`;
 
   if (comments[0] !== undefined) {
     const id = comments[0].id;
     if (issueAreaLabels.length > 0) {
       await bot.octokit.issues.updateComment({
-        owner: repoOwner,
-        repo: repoName,
+        owner: repositoryOwner,
+        repo: repositoryName,
         comment_id: id,
         body: comment,
       });
     } else {
       await bot.octokit.issues.deleteComment({
-        owner: repoOwner,
-        repo: repoName,
+        owner: repositoryOwner,
+        repo: repositoryName,
         comment_id: id,
       });
     }
   } else if (!referenced.includes(tag) && issueAreaLabels.length > 0) {
     await bot.octokit.issues.createComment({
-      owner: repoOwner,
-      repo: repoName,
+      owner: repositoryOwner,
+      repo: repositoryName,
       issue_number: number,
       body: comment,
     });

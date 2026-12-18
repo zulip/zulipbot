@@ -10,24 +10,24 @@ export const run = async function (
   | RestEndpointMethodTypes["issues"]["createComment"]["response"]
   | RestEndpointMethodTypes["issues"]["removeAssignees"]["response"]
 > {
-  const repoOwner = payload.repository.owner.login;
-  const repoName = payload.repository.name;
+  const repositoryOwner = payload.repository.owner.login;
+  const repositoryName = payload.repository.name;
   const number = payload.issue.number;
   const assignees = payload.issue.assignees.map((assignee) => assignee?.login);
 
   if (!assignees.includes(commenter)) {
     const error = "**ERROR:** You have not claimed this issue to work on yet.";
     return bot.octokit.issues.createComment({
-      owner: repoOwner,
-      repo: repoName,
+      owner: repositoryOwner,
+      repo: repositoryName,
       issue_number: number,
       body: error,
     });
   }
 
   return bot.octokit.issues.removeAssignees({
-    owner: repoOwner,
-    repo: repoName,
+    owner: repositoryOwner,
+    repo: repositoryName,
     issue_number: number,
     assignees: [commenter],
   });

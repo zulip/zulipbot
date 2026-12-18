@@ -18,15 +18,15 @@ export const run = async function (
   try {
     do {
       wasSweepRequested = false;
-      const repoName = repo.name;
+      const repositoryName = repo.name;
       assertPresent(repo.owner);
-      const repoOwner = repo.owner.login;
+      const repositoryOwner = repo.owner.login;
 
       for await (const response of bot.octokit.paginate.iterator(
         bot.octokit.pulls.list,
         {
-          owner: repoOwner,
-          repo: repoName,
+          owner: repositoryOwner,
+          repo: repositoryName,
         },
       )) {
         for (const pull of response.data) {
@@ -44,14 +44,14 @@ async function check(
   number: number,
   repo: EmitterWebhookEvent<"push">["payload"]["repository"],
 ) {
-  const repoName = repo.name;
+  const repositoryName = repo.name;
   assertPresent(repo.owner);
-  const repoOwner = repo.owner.login;
-  const { branch, label, comment } = bot.cfg.pulls.status.mergeConflicts;
+  const repositoryOwner = repo.owner.login;
+  const { branch, label, comment } = bot.config.pulls.status.mergeConflicts;
 
   const pull = await bot.octokit.pulls.get({
-    owner: repoOwner,
-    repo: repoName,
+    owner: repositoryOwner,
+    repo: repositoryName,
     pull_number: number,
   });
 
@@ -65,13 +65,13 @@ async function check(
   const warning = template.format({
     username,
     branch,
-    repoOwner,
-    repoName,
+    repositoryOwner,
+    repositoryName,
   });
 
   const warnings = await template.getComments({
-    owner: repoOwner,
-    repo: repoName,
+    owner: repositoryOwner,
+    repo: repositoryName,
     issue_number: number,
   });
 
@@ -79,8 +79,8 @@ async function check(
   for await (const response of bot.octokit.paginate.iterator(
     bot.octokit.pulls.listCommits,
     {
-      owner: repoOwner,
-      repo: repoName,
+      owner: repositoryOwner,
+      repo: repositoryName,
       pull_number: number,
     },
   )) {
@@ -95,20 +95,20 @@ async function check(
   );
 
   const labels = await bot.octokit.issues.listLabelsOnIssue({
-    owner: repoOwner,
-    repo: repoName,
+    owner: repositoryOwner,
+    repo: repositoryName,
     issue_number: number,
   });
   const isInactive = labels.data.some(
-    (l) => l.name === bot.cfg.activity.inactive,
+    (l) => l.name === bot.config.activity.inactive,
   );
 
   if (isInactive) return;
 
   if (!hasWarnComment && comment) {
     await bot.octokit.issues.createComment({
-      owner: repoOwner,
-      repo: repoName,
+      owner: repositoryOwner,
+      repo: repositoryName,
       issue_number: number,
       body: warning,
     });
@@ -116,8 +116,8 @@ async function check(
 
   if (label !== null && labels.data.every((l) => l.name !== label)) {
     await bot.octokit.issues.addLabels({
-      owner: repoOwner,
-      repo: repoName,
+      owner: repositoryOwner,
+      repo: repositoryName,
       issue_number: number,
       labels: [label],
     });
