@@ -5,8 +5,6 @@
   "description": "GitHub workflow-optimizing bot",
   "license": "Apache-2.0",
   "repository": "github:zulip/zulipbot",
-  "homepage": "https://github.com/zulip/zulipbot#readme",
-  "bugs": "https://github.com/zulip/zulipbot/issues",
   "author": "Cynthia Lin <cynthialin1004@gmail.com> (https://synicalsyntax.com)",
   "type": "module",
   "engines": {
