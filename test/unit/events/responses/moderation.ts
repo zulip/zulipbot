@@ -56,16 +56,15 @@ function latest(overrides: Overrides = {}) {
 // The mock throws on reading a field it does not set, so an edit sets
 // every `changes` field the code may read, even when it is undefined.
 function event(
-  action: string,
-  extra: { changes?: Record<string, unknown>; state?: string } = {},
+  action: PullPayload["action"],
+  extra: { changes?: Record<string, unknown>; state?: "open" | "closed" } = {},
 ): PullPayload {
-  const mock: unknown = {
+  return partialMock({
     action,
     ...(extra.changes && { changes: extra.changes }),
     pull_request: { state: extra.state ?? "open" },
     repository,
-  };
-  return partialMock(mock as DeepPartial<PullPayload>);
+  });
 }
 
 // The commits by octocat, the author of every test PR.
@@ -81,7 +80,12 @@ function authorCommits(
 }
 
 void test("moderation: Evaluates opening, reopening, pushes, and ready for review", (t: TestContext) => {
-  const actions = ["opened", "reopened", "synchronize", "ready_for_review"];
+  const actions = [
+    "opened",
+    "reopened",
+    "synchronize",
+    "ready_for_review",
+  ] as const;
   t.assert.deepStrictEqual(
     actions.map((action) => moderation.shouldEvaluate(event(action))),
     [true, true, true, true],
@@ -96,7 +100,7 @@ void test("moderation: Leaves a PR alone when it becomes a draft", (t: TestConte
 });
 
 void test("moderation: Ignores unrelated actions", (t: TestContext) => {
-  const actions = ["labeled", "assigned", "review_requested"];
+  const actions = ["labeled", "assigned", "review_requested"] as const;
   t.assert.deepStrictEqual(
     actions.map((action) => moderation.shouldEvaluate(event(action))),
     [false, false, false],
@@ -420,7 +424,7 @@ void test("moderation: Posts nothing for a PR that never had findings", async ()
   scope.done();
 });
 
-void test("moderation: Events arriving together post one comment", async () => {
+void test("moderation: Events arriving together post one comment", async (t: TestContext) => {
   bot.cfg.pulls.moderation.enabled = true;
   bot.cfg.auth.username = "zulipbot";
   // The comments list reflects what was posted so far, so two events
@@ -439,8 +443,12 @@ void test("moderation: Events arriving together post one comment", async () => {
     .reply(200, () => bodies.flatMap((body) => posted(body)))
     .post(comments)
     .reply(201, async (request: Request) => {
-      const { body } = (await request.json()) as { body: string };
-      bodies.push(body);
+      const data = await request.json();
+      t.assert.ok(typeof data === "object");
+      t.assert.ok(data !== null);
+      t.assert.ok("body" in data);
+      t.assert.ok(typeof data.body === "string");
+      bodies.push(data.body);
       return {};
     });
   await withChecks([fakeCheck("Once.")], async () => {

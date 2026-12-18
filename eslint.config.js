@@ -25,6 +25,7 @@ export default defineConfig(
       "max-params": ["error", 5],
       "no-await-in-loop": "off",
       "no-useless-constructor": "error",
+      "node-test/prefer-equality-assertion": "off", // https://github.com/sindresorhus/eslint-node-test/issues/41
       "node-test/require-assertion": "off",
       "prefer-arrow-callback": "error",
       "prefer-destructuring": ["error", { array: true, object: false }],
@@ -34,6 +35,12 @@ export default defineConfig(
       "unicorn/no-asterisk-prefix-in-documentation-comments": "off",
       "unicorn/no-break-in-nested-loop": "off",
       "unicorn/no-process-exit": "off",
+    },
+  },
+  {
+    files: ["**/*.{,[cm]}ts"],
+    rules: {
+      "@typescript-eslint/no-unsafe-type-assertion": "error",
     },
   },
 );
