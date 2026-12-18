@@ -6,6 +6,8 @@ import { assertDefined } from "ts-extras";
 import { bot } from "../../../../src/bot.ts";
 import * as mergeConflict from "../../../../src/events/responses/merge-conflict.ts";
 
+nock.disableNetConnect();
+
 const repo: EmitterWebhookEvent<"push">["payload"]["repository"] = partialMock({
   name: "zulipbot",
   owner: { login: "zulip" },
@@ -92,6 +94,56 @@ void test("merge-conflict: Skips warning when one was already posted", async () 
     .reply(200, [{ commit: { committer: { date: "2026-04-01T00:00:00Z" } } }])
     .get("/repos/zulip/zulipbot/issues/52/labels")
     .reply(200, []);
+
+  await mergeConflict.run(bot, repo);
+
+  scope.done();
+});
+
+void test("merge-conflict: Adds conflict label when missing", async () => {
+  bot.cfg.pulls.status.mergeConflicts.branch = "main";
+  bot.cfg.pulls.status.mergeConflicts.comment = false;
+  bot.cfg.pulls.status.mergeConflicts.label = "has conflicts";
+  bot.cfg.activity.inactive = "inactive";
+
+  const scope = nock("https://api.github.com")
+    .get("/repos/zulip/zulipbot/pulls")
+    .reply(200, [{ number: 53 }])
+    .get("/repos/zulip/zulipbot/pulls/53")
+    .reply(200, { mergeable: false, user: { login: "alice" } })
+    .get("/repos/zulip/zulipbot/issues/53/comments")
+    .reply(200, [])
+    .get("/repos/zulip/zulipbot/pulls/53/commits")
+    .reply(200, [])
+    .get("/repos/zulip/zulipbot/issues/53/labels")
+    .reply(200, [{ name: "size: S" }])
+    .post("/repos/zulip/zulipbot/issues/53/labels", {
+      labels: ["has conflicts"],
+    })
+    .reply(200);
+
+  await mergeConflict.run(bot, repo);
+
+  scope.done();
+});
+
+void test("merge-conflict: Doesn't re-add conflict label already present", async () => {
+  bot.cfg.pulls.status.mergeConflicts.branch = "main";
+  bot.cfg.pulls.status.mergeConflicts.comment = false;
+  bot.cfg.pulls.status.mergeConflicts.label = "has conflicts";
+  bot.cfg.activity.inactive = "inactive";
+
+  const scope = nock("https://api.github.com")
+    .get("/repos/zulip/zulipbot/pulls")
+    .reply(200, [{ number: 54 }])
+    .get("/repos/zulip/zulipbot/pulls/54")
+    .reply(200, { mergeable: false, user: { login: "alice" } })
+    .get("/repos/zulip/zulipbot/issues/54/comments")
+    .reply(200, [])
+    .get("/repos/zulip/zulipbot/pulls/54/commits")
+    .reply(200, [])
+    .get("/repos/zulip/zulipbot/issues/54/labels")
+    .reply(200, [{ name: "has conflicts" }]);
 
   await mergeConflict.run(bot, repo);
 

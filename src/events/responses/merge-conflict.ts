@@ -114,7 +114,7 @@ async function check(
     });
   }
 
-  if (label !== null) {
+  if (label !== null && labels.data.every((l) => l.name !== label)) {
     await bot.octokit.issues.addLabels({
       owner: repoOwner,
       repo: repoName,
