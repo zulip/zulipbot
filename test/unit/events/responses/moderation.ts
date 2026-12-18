@@ -1,4 +1,5 @@
 import { test, type TestContext } from "node:test";
+import type { RestEndpointMethodTypes } from "@octokit/rest";
 import type { EmitterWebhookEvent } from "@octokit/webhooks";
 import nock from "nock";
 import { type DeepPartial, partialMock } from "partial-mock";
@@ -68,7 +69,11 @@ function event(
 }
 
 // The commits by octocat, the author of every test PR.
-function authorCommits(commits: object[]) {
+function authorCommits(
+  commits: DeepPartial<
+    RestEndpointMethodTypes["repos"]["listCommits"]["response"]["data"]
+  >,
+) {
   return nock("https://api.github.com")
     .get("/repos/zulip/zulipbot/commits")
     .query({ author: "octocat", per_page: "1" })
