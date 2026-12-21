@@ -23,6 +23,7 @@ export const issues = {
     label: {
       add: ["label", "add"],
       remove: ["unlabel", "remove"],
+      membersOnly: true,
     },
   },
   area: {
