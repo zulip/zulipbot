@@ -245,6 +245,7 @@ async function validate(
     {
       filter: "all",
       labels: bot.config.activity.issues.inProgress,
+      per_page: 100,
     },
   )) {
     for (const issue of response.data) {

@@ -353,6 +353,7 @@ void test("moderation: Posts one comment with every finding in check order", asy
 
   const scope = authorCommits([])
     .get(comments)
+    .query({ per_page: "100" })
     .reply(200, [])
     .post(comments, {
       body: report("- First.\n- Second,\n  on two lines."),
@@ -374,6 +375,7 @@ void test("moderation: Edits the comment when the findings change", async () => 
   const fetched = latest();
   const scope = authorCommits([])
     .get(comments)
+    .query({ per_page: "100" })
     .reply(200, posted(report("- Old.")))
     .patch("/repos/zulip/zulipbot/issues/comments/7", {
       body: report("- New."),
@@ -392,6 +394,7 @@ void test("moderation: Leaves the comment alone when nothing changed", async () 
   const fetched = latest();
   const scope = authorCommits([])
     .get(comments)
+    .query({ per_page: "100" })
     .reply(200, posted(report("- Same.")));
   await withChecks([fakeCheck("Same.")], async () =>
     moderation.run(bot, opened()),
@@ -406,6 +409,7 @@ void test("moderation: Edits the comment to passing once everything is fixed", a
   const fetched = latest();
   const scope = authorCommits([])
     .get(comments)
+    .query({ per_page: "100" })
     .reply(200, posted(report("- Fixed now.")))
     .patch("/repos/zulip/zulipbot/issues/comments/7", { body: passing })
     .reply(200);
@@ -418,7 +422,10 @@ void test("moderation: Posts nothing for a PR that never had findings", async ()
   bot.config.pulls.moderation.enabled = true;
   bot.config.auth.username = "zulipbot";
   const fetched = latest();
-  const scope = authorCommits([]).get(comments).reply(200, []);
+  const scope = authorCommits([])
+    .get(comments)
+    .query({ per_page: "100" })
+    .reply(200, []);
   await withChecks([fakeCheck()], async () => moderation.run(bot, opened()));
   fetched.done();
   scope.done();
@@ -439,6 +446,7 @@ void test("moderation: Events arriving together post one comment", async (t: Tes
     .times(2)
     .reply(200, [])
     .get(comments)
+    .query({ per_page: "100" })
     .times(2)
     .reply(200, () => bodies.flatMap((body) => posted(body)))
     .post(comments)

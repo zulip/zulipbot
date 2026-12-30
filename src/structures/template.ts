@@ -57,7 +57,7 @@ class Template {
   ) {
     const comments = await this.bot.octokit.paginate(
       this.bot.octokit.issues.listComments,
-      parameters,
+      { per_page: 100, ...parameters },
     );
 
     return comments.filter((comment) => this.matches(comment, legacyText));

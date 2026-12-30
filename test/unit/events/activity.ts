@@ -12,17 +12,16 @@ void test("activity: Handle multiple and missing issue references", async () => 
   bot.config.activity.check.repositories = ["zulip/zulip"];
 
   const scope = nock("https://api.github.com")
-    .get("/repos/zulip/zulip/pulls")
+    .get("/repos/zulip/zulip/pulls?per_page=100")
     .reply(200, [
       {
         base: { repo: { name: "zulip", owner: { login: "zulip" } } },
         number: 1,
         body: "Fixes #2, fixes #3, fixes #4",
         updated_at: new Date().toISOString(),
+        labels: [],
       },
     ])
-    .get("/repos/zulip/zulip/issues/1/labels")
-    .reply(200, [])
     .get("/repos/zulip/zulip/issues/2")
     .reply(404)
     .get("/repos/zulip/zulip/issues/3")
@@ -31,7 +30,7 @@ void test("activity: Handle multiple and missing issue references", async () => 
     .reply(200, { pull_request: false, state: "open" })
     .get("/repos/zulip/zulip/pulls/1/commits")
     .reply(200, [])
-    .get("/issues?filter=all&labels=in%20progress")
+    .get("/issues?filter=all&labels=in%20progress&per_page=100")
     .reply(200, []);
 
   await activity.run(bot);
@@ -55,9 +54,9 @@ void test("activity: Continues past inactive issue with no assignees", async () 
   };
 
   const scope = nock("https://api.github.com")
-    .get("/repos/zulip/zulip/pulls")
+    .get("/repos/zulip/zulip/pulls?per_page=100")
     .reply(200, [])
-    .get("/issues?filter=all&labels=in%20progress")
+    .get("/issues?filter=all&labels=in%20progress&per_page=100")
     .reply(200, [
       {
         number: 10,
@@ -78,7 +77,7 @@ void test("activity: Continues past inactive issue with no assignees", async () 
       body: "**ERROR:** This active issue has no assignee.",
     })
     .reply(201)
-    .get("/repos/zulip/zulip/issues/11/comments")
+    .get("/repos/zulip/zulip/issues/11/comments?per_page=100")
     .reply(200, [])
     .post("/repos/zulip/zulip/issues/11/comments")
     .reply(201);
@@ -106,9 +105,9 @@ void test("activity: Unassign and say so when the warning went unanswered", asyn
   const warnedDate = daysAgo(5);
 
   const scope = nock("https://api.github.com")
-    .get("/repos/zulip/zulip/pulls")
+    .get("/repos/zulip/zulip/pulls?per_page=100")
     .reply(200, [])
-    .get("/issues?filter=all&labels=in%20progress")
+    .get("/issues?filter=all&labels=in%20progress&per_page=100")
     .reply(200, [
       {
         number: 20,
@@ -122,7 +121,7 @@ void test("activity: Unassign and say so when the warning went unanswered", asyn
         },
       },
     ])
-    .get("/repos/zulip/zulip/issues/20/comments")
+    .get("/repos/zulip/zulip/issues/20/comments?per_page=100")
     .reply(200, [
       {
         id: 555,
@@ -166,11 +165,12 @@ void test("activity: Skips issues whose PRs are under review", async () => {
     owner: { login: "zulip" },
     full_name: "zulip/zulip",
   };
-  const pull = (number: number, body: string) => ({
+  const pull = (number: number, body: string, label: string) => ({
     base: { repo: { name: "zulip", owner: { login: "zulip" } } },
     number,
     body,
     updated_at: oldDate,
+    labels: [{ name: label }],
   });
   const issue = (number: number) => ({
     number,
@@ -181,33 +181,27 @@ void test("activity: Skips issues whose PRs are under review", async () => {
   });
 
   const scope = nock("https://api.github.com")
-    .get("/repos/zulip/zulip/pulls")
+    .get("/repos/zulip/zulip/pulls?per_page=100")
     .reply(200, [
-      pull(1, "Fixes #30"),
-      pull(2, "Fixes #31"),
-      pull(3, "Fixes #32"),
+      pull(1, "Fixes #30", "maintainer review"),
+      pull(2, "Fixes #31", "integration review"),
+      pull(3, "Fixes #32", "bug"),
     ])
-    .get("/repos/zulip/zulip/issues/1/labels")
-    .reply(200, [{ name: "maintainer review" }])
     .get("/repos/zulip/zulip/issues/30")
     .reply(200, { pull_request: false, state: "open" })
     .get("/repos/zulip/zulip/pulls/1/commits")
     .reply(200, [])
-    .get("/repos/zulip/zulip/issues/2/labels")
-    .reply(200, [{ name: "integration review" }])
     .get("/repos/zulip/zulip/issues/31")
     .reply(200, { pull_request: false, state: "open" })
     .get("/repos/zulip/zulip/pulls/2/commits")
     .reply(200, [])
-    .get("/repos/zulip/zulip/issues/3/labels")
-    .reply(200, [{ name: "bug" }])
     .get("/repos/zulip/zulip/issues/32")
     .reply(200, { pull_request: false, state: "open" })
     .get("/repos/zulip/zulip/pulls/3/commits")
     .reply(200, [])
-    .get("/issues?filter=all&labels=in%20progress")
+    .get("/issues?filter=all&labels=in%20progress&per_page=100")
     .reply(200, [issue(30), issue(31), issue(32)])
-    .get("/repos/zulip/zulip/issues/32/comments")
+    .get("/repos/zulip/zulip/issues/32/comments?per_page=100")
     .reply(200, [])
     .post("/repos/zulip/zulip/issues/32/comments", {
       body: "warning alice 10 4 zulipbot",
@@ -236,22 +230,21 @@ void test("activity: Still warns if underReview.ignore is off", async () => {
   const oldDate = new Date(Date.now() - 30 * 86_400_000).toISOString();
 
   const scope = nock("https://api.github.com")
-    .get("/repos/zulip/zulip/pulls")
+    .get("/repos/zulip/zulip/pulls?per_page=100")
     .reply(200, [
       {
         base: { repo: { name: "zulip", owner: { login: "zulip" } } },
         number: 1,
         body: "Fixes #40",
         updated_at: oldDate,
+        labels: [{ name: "maintainer review" }],
       },
     ])
-    .get("/repos/zulip/zulip/issues/1/labels")
-    .reply(200, [{ name: "maintainer review" }])
     .get("/repos/zulip/zulip/issues/40")
     .reply(200, { pull_request: false, state: "open" })
     .get("/repos/zulip/zulip/pulls/1/commits")
     .reply(200, [])
-    .get("/issues?filter=all&labels=in%20progress")
+    .get("/issues?filter=all&labels=in%20progress&per_page=100")
     .reply(200, [
       {
         number: 40,
@@ -265,7 +258,7 @@ void test("activity: Still warns if underReview.ignore is off", async () => {
         },
       },
     ])
-    .get("/repos/zulip/zulip/issues/40/comments")
+    .get("/repos/zulip/zulip/issues/40/comments?per_page=100")
     .reply(200, [])
     .post("/repos/zulip/zulip/issues/40/comments", {
       body: "warning alice 10 4 zulipbot",
@@ -291,9 +284,9 @@ void test("activity: Keep the assignee who answered the warning", async (t: Test
   // zulip/zulip#39628: the assignee answered the warning and was unassigned
   // anyway, `limit` days after their last reply.
   const scope = nock("https://api.github.com")
-    .get("/repos/zulip/zulip/pulls")
+    .get("/repos/zulip/zulip/pulls?per_page=100")
     .reply(200, [])
-    .get("/issues?filter=all&labels=in%20progress")
+    .get("/issues?filter=all&labels=in%20progress&per_page=100")
     .reply(200, [
       {
         number: 30,
@@ -307,7 +300,7 @@ void test("activity: Keep the assignee who answered the warning", async (t: Test
         },
       },
     ])
-    .get("/repos/zulip/zulip/issues/30/comments")
+    .get("/repos/zulip/zulip/issues/30/comments?per_page=100")
     .reply(200, [
       {
         id: 556,
@@ -350,9 +343,9 @@ void test("activity: Warn again when the stale warning is the last comment", asy
   // Assigning someone leaves no comment behind, so a warning nobody answered
   // would otherwise stay actionable against whoever is assigned next.
   const scope = nock("https://api.github.com")
-    .get("/repos/zulip/zulip/pulls")
+    .get("/repos/zulip/zulip/pulls?per_page=100")
     .reply(200, [])
-    .get("/issues?filter=all&labels=in%20progress")
+    .get("/issues?filter=all&labels=in%20progress&per_page=100")
     .reply(200, [
       {
         number: 50,
@@ -366,7 +359,7 @@ void test("activity: Warn again when the stale warning is the last comment", asy
         },
       },
     ])
-    .get("/repos/zulip/zulip/issues/50/comments")
+    .get("/repos/zulip/zulip/issues/50/comments?per_page=100")
     .reply(200, [
       {
         id: 560,
@@ -403,9 +396,9 @@ void test("activity: Warn again rather than act on a stale warning", async () =>
   // earlier, which unassigned the next claimant `limit` days after they
   // claimed it, without any warning of their own.
   const scope = nock("https://api.github.com")
-    .get("/repos/zulip/zulip/pulls")
+    .get("/repos/zulip/zulip/pulls?per_page=100")
     .reply(200, [])
-    .get("/issues?filter=all&labels=in%20progress")
+    .get("/issues?filter=all&labels=in%20progress&per_page=100")
     .reply(200, [
       {
         number: 40,
@@ -419,7 +412,7 @@ void test("activity: Warn again rather than act on a stale warning", async () =>
         },
       },
     ])
-    .get("/repos/zulip/zulip/issues/40/comments")
+    .get("/repos/zulip/zulip/issues/40/comments?per_page=100")
     .reply(200, [
       {
         id: 558,
@@ -461,22 +454,21 @@ void test("activity: Keep the assignee when a linked pull request was updated af
   const pullUpdated = daysAgo(6);
 
   const scope = nock("https://api.github.com")
-    .get("/repos/zulip/zulip/pulls")
+    .get("/repos/zulip/zulip/pulls?per_page=100")
     .reply(200, [
       {
         base: { repo: { name: "zulip", owner: { login: "zulip" } } },
         number: 100,
         body: "Fixes #30",
         updated_at: pullUpdated,
+        labels: [],
       },
     ])
-    .get("/repos/zulip/zulip/issues/100/labels")
-    .reply(200, [])
     .get("/repos/zulip/zulip/issues/30")
     .reply(200, { pull_request: false, state: "open" })
     .get("/repos/zulip/zulip/pulls/100/commits")
     .reply(200, [])
-    .get("/issues?filter=all&labels=in%20progress")
+    .get("/issues?filter=all&labels=in%20progress&per_page=100")
     .reply(200, [
       {
         number: 30,
@@ -490,7 +482,7 @@ void test("activity: Keep the assignee when a linked pull request was updated af
         },
       },
     ])
-    .get("/repos/zulip/zulip/issues/30/comments")
+    .get("/repos/zulip/zulip/issues/30/comments?per_page=100")
     .reply(200, [
       {
         id: 558,

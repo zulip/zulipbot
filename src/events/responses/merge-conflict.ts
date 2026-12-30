@@ -27,6 +27,7 @@ export const run = async function (
         {
           owner: repositoryOwner,
           repo: repositoryName,
+          per_page: 100,
         },
       )) {
         for (const pull of response.data) {
@@ -58,6 +59,14 @@ async function check(
   // Use a strict false check; unknown merge conflict statuses return null
   if (pull.data.mergeable !== false) return;
 
+  // Labels are already included in the pull request response, so check them
+  // here (before any further API calls) instead of fetching them again.
+  const isInactive = pull.data.labels.some(
+    (l) => l.name === bot.config.activity.inactive,
+  );
+
+  if (isInactive) return;
+
   const username = pull.data.user.login;
 
   const template = bot.templates.get("mergeConflictWarning");
@@ -82,6 +91,7 @@ async function check(
       owner: repositoryOwner,
       repo: repositoryName,
       pull_number: number,
+      per_page: 100,
     },
   )) {
     const last = response.data.at(-1);
@@ -94,17 +104,6 @@ async function check(
       Date.parse(lastCommitTime) < Date.parse(c.created_at),
   );
 
-  const labels = await bot.octokit.issues.listLabelsOnIssue({
-    owner: repositoryOwner,
-    repo: repositoryName,
-    issue_number: number,
-  });
-  const isInactive = labels.data.some(
-    (l) => l.name === bot.config.activity.inactive,
-  );
-
-  if (isInactive) return;
-
   if (!hasWarnComment && comment) {
     await bot.octokit.issues.createComment({
       owner: repositoryOwner,
@@ -114,7 +113,7 @@ async function check(
     });
   }
 
-  if (label !== null && labels.data.every((l) => l.name !== label)) {
+  if (label !== null && pull.data.labels.every((l) => l.name !== label)) {
     await bot.octokit.issues.addLabels({
       owner: repositoryOwner,
       repo: repositoryName,
